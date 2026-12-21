@@ -75,6 +75,7 @@ const ok = r => { if (r.error) throw r.error; return r.data; };
 async function entrar() {
   const {data: {session}} = await sb.auth.getSession();
   if (!session) { $('#app').hidden = true; $('#login').hidden = false; return; }
+  const dados = buscarDados(); dados.catch(() => {}); // busca os dados junto com a checagem de acesso
   if (!ok(await sb.rpc('pode_contas_pagar'))) {
     await sb.auth.signOut({scope: 'local'});
     $('#login').hidden = false;
@@ -83,7 +84,7 @@ async function entrar() {
   const email = session.user.email || '';
   usuario = email.endsWith('@fitthos.local') ? email.split('@')[0].replace(/^./, c => c.toUpperCase()) : email;
   $('#btn-sair').textContent = `Sair (${usuario})`;
-  await carregar();
+  await carregar(dados);
   $('#login').hidden = true;
   $('#app').hidden = false;
   lembretesAutomaticos();
@@ -120,16 +121,22 @@ $('#btn-senha').onclick = () => {
 };
 
 // ---------------------------------------------------------------- dados
-async function carregar() {
+// As três buscas rodam ao mesmo tempo (antes eram uma depois da outra).
+async function buscarContas() {
   const todas = [];
   for (let i = 0; ; i += 1000) { // a API devolve no máximo 1000 linhas por vez
     const p = ok(await sb.from('contas_pagar').select('*').order('vencimento', {nullsFirst: false}).order('id').range(i, i + 999));
     todas.push(...p);
     if (p.length < 1000) break;
   }
+  return todas;
+}
+const buscarDados = () => Promise.all([buscarContas(), listarDanfes(),
+  sb.from('contas_pagar_importacoes').select('gerado_em').order('gerado_em', {ascending: false}).limit(1).then(ok)]);
+async function carregar(pre) {
+  const [todas, nomes, [u]] = await (pre || buscarDados());
   contas = todas.map(c => ({...c, valor: Number(c.valor), tags: c.tags || [], anexos: c.anexos || []}));
-  danfes = await listarDanfes();
-  const [u] = ok(await sb.from('contas_pagar_importacoes').select('gerado_em').order('gerado_em', {ascending: false}).limit(1));
+  danfes = nomes;
   $('#ultima').textContent = u ? `Última importação de notas: arquivo de ${new Date(u.gerado_em).toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'})}` : 'Nenhuma importação de notas ainda';
   const tags = todasTags(), atual = $('#f-tag')?.value;
   if ($('#f-tag')) $('#f-tag').innerHTML = '<option value="">Todas as tags</option><option value="-">Sem tag</option>' + tags.map(t => `<option>${esc(t)}</option>`).join('');
@@ -632,4 +639,4 @@ $('#btn-nova').onclick = () => abrir(null);
   addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('aberto')) abrirMenu(false); });
 })();
 // Entra depois que o script da página foi carregado.
-addEventListener('DOMContentLoaded', () => entrar().catch(e => { $('#login').hidden = false; falha(e); }));
+addEventListener('DOMContentLoaded', () => entrar().catch(e => { $('#login').hidden = false; falha(e); }).finally(() => $('#carregando')?.remove()));

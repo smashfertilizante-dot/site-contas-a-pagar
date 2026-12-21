@@ -316,3 +316,13 @@ a.m-item{display:block;text-decoration:none}
 }
 .temas{display:flex;gap:16px;flex-wrap:wrap}
 .temas label{display:flex;gap:6px;align-items:center;cursor:pointer}
+
+/* Animação de carregamento: folhas da marca pulsando */
+#carregando{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:10px;background:var(--bg);color:var(--muted);font-size:13px;--folha:#0b6b3a;--folha-2:#7cc242}
+:root[data-tema="escuro"] #carregando{--folha:#4fd18b;--folha-2:#b6e38a}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) #carregando{--folha:#4fd18b;--folha-2:#b6e38a}}
+#carregando svg{animation:folha 1.4s ease-in-out infinite;transform-origin:50% 90%}
+#carregando .f1{fill:var(--folha)} #carregando .f2{fill:var(--folha-2);animation:folha2 1.4s ease-in-out infinite;transform-origin:34px 58px}
+@keyframes folha{0%,100%{transform:scale(.9) rotate(-6deg);opacity:.75}50%{transform:scale(1.05) rotate(6deg);opacity:1}}
+@keyframes folha2{0%,100%{transform:rotate(0)}50%{transform:rotate(-10deg)}}
+@media (prefers-reduced-motion:reduce){#carregando svg,#carregando .f2{animation:none}}
