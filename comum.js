@@ -619,11 +619,11 @@ const PAGINA = document.body.dataset.pagina;
 let preparada = false;
 function desenharPagina() {
   if (!preparada && typeof prepararPagina === 'function') { preparada = true; prepararPagina(); }
-  for (const f of ['desenhar', 'desenharDash', 'desenharCal', 'desenharLembretes', 'desenharRelatorio', 'desenharConfig']) if (typeof window[f] === 'function') window[f]();
+  for (const f of ['desenhar', 'desenharDash', 'desenharCal', 'desenharLembretes', 'desenharRelatorio', 'desenharConfig', 'desenharChecklist']) if (typeof window[f] === 'function') window[f]();
 }
 // Os lembretes abrem sozinhos uma vez por sessão do navegador (antes: a cada vez que o site abria).
 // Permissões por tela: esconde do menu as telas não liberadas e sai de uma tela proibida.
-const podeTela = m => m === 'config' || !Array.isArray(acesso?.telas) || acesso.telas.includes(m);
+const podeTela = m => m === 'config' || m === 'checklist' || !Array.isArray(acesso?.telas) || acesso.telas.includes(m);
 function aplicarPermissoes() {
   $$('#menu [data-m]').forEach(a => { a.hidden = !podeTela(a.dataset.m); });
   if (podeTela(PAGINA)) return true;

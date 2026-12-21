@@ -336,3 +336,16 @@ a.m-item{display:block;text-decoration:none}
 .tabela-usuarios td:last-child{text-align:right;white-space:nowrap}
 .telas-opcoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px;border:1px solid var(--border);border-radius:8px;padding:10px}
 .telas-opcoes label{display:flex;gap:6px;align-items:center}
+
+/* Checklist */
+.checklist{padding:20px;display:grid;gap:12px}
+.ck-novo{display:flex;gap:8px}
+.ck-contador{font-weight:600;color:var(--text-2)}
+.ck-lista{list-style:none;margin:0;padding:0;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.ck-lista:empty{display:none}
+.ck-lista li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface)}
+.ck-lista li:last-child{border-bottom:0}
+.ck-lista li:hover{background:var(--hover)}
+.ck-lista input[type=checkbox]{width:18px;height:18px;accent-color:var(--primary);flex:none}
+.ck-lista .ck-texto{flex:1;min-width:0;overflow-wrap:anywhere}
+.ck-lista li.feito .ck-texto{text-decoration:line-through;color:var(--muted)}
