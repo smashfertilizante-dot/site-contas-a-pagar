@@ -237,6 +237,39 @@ async function atualizar(ids, patch) {
   return n;
 }
 
+// ---------------------------------------------------------------- justificativa de exclusão
+// Toda exclusão pede um motivo (mínimo 3 letras). Devolve o texto, ou null se cancelar.
+function pedirJustificativa(titulo, texto) {
+  return new Promise(resolve => {
+    const d = document.createElement('dialog');
+    d.className = 'justificativa';
+    d.innerHTML = `<form><h2>${esc(titulo)}</h2><div class="sub">${esc(texto)}</div>
+      <label class="campo">Justificativa (obrigatória)<textarea class="input" name="motivo" rows="3" maxlength="500" required></textarea></label>
+      <div class="erro" role="alert" hidden></div>
+      <div class="rodape"><button type="button" class="btn" data-cancelar>Cancelar</button><button class="btn danger">Confirmar exclusão</button></div></form>`;
+    document.body.append(d);
+    const f = d.querySelector('form'), er = d.querySelector('.erro');
+    const fim = v => { d.close(); d.remove(); resolve(v); };
+    f.querySelector('[data-cancelar]').onclick = () => fim(null);
+    d.oncancel = e => { e.preventDefault(); fim(null); };
+    f.onsubmit = e => {
+      e.preventDefault();
+      const m = f.motivo.value.trim();
+      if (m.length < 3) { er.textContent = 'Escreva a justificativa da exclusão (mínimo de 3 caracteres).'; er.hidden = false; f.motivo.focus(); return; }
+      fim(m);
+    };
+    d.showModal();
+    f.motivo.focus();
+  });
+}
+// Move para a lixeira guardando o motivo no fim das Observações de cada conta.
+async function excluirComMotivo(lista, motivo) {
+  const marca = `[Excluída em ${dataBr(hoje())} por ${usuario}: ${motivo}]`;
+  let n = 0;
+  for (const c of lista) n += ok(await sb.from('contas_pagar').update({ativo: false, observacoes: c.observacoes ? `${c.observacoes}\n${marca}` : marca}).eq('id', c.id).select('id')).length;
+  return n;
+}
+
 // ---------------------------------------------------------------- detalhes e edição
 function aoSalvar(salvar, recarregaDepois = true) {
   const f = dlg.querySelector('form');
@@ -507,10 +540,14 @@ function abrir(c, modelo = null) {
     f.pago_em.value = c.pago_em ? '' : hoje();
     f.requestSubmit();
   };
-  acao('#d-excluir', async () => (await atualizar([c.id], {ativo: false})) && 'Conta movida para a lixeira.');
+  acao('#d-excluir', async () => {
+    const m = await pedirJustificativa('Excluir conta', `Mover a conta de ${c.fornecedor} (${brl(c.valor)}) para a lixeira. Dá para restaurar depois.`);
+    if (!m) return;
+    return (await excluirComMotivo([c], m)) && 'Conta movida para a lixeira.';
+  });
   acao('#d-restaurar', async () => (await atualizar([c.id], {ativo: true})) && 'Conta restaurada.');
   acao('#d-apagar', async () => {
-    if (!confirm(`Apagar de vez a conta de ${c.fornecedor} (${brl(c.valor)})${c.anexos.length ? ` e os ${c.anexos.length} anexo(s)` : ''}? Não dá para desfazer.`)) return;
+    if (!await pedirJustificativa('Apagar de vez', `Apagar de vez a conta de ${c.fornecedor} (${brl(c.valor)})${c.anexos.length ? ` e os ${c.anexos.length} anexo(s)` : ''}. Não dá para desfazer.`)) return;
     await apagarArquivosDe([c]);
     ok(await sb.from('contas_pagar').delete().eq('id', c.id));
     return 'Conta apagada.';

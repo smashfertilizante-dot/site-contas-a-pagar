@@ -115,17 +115,19 @@ async function mudarTags(botao, adicionar) {
 }
 $('#b-tag-add').onclick = e => mudarTags(e.target, true);
 $('#b-tag-rem').onclick = e => mudarTags(e.target, false);
-$('#b-excluir').onclick = e => {
-  const n = sel.size;
-  if (!confirm(`Mover ${n} conta(s) para a lixeira? Dá para restaurar depois.`)) return;
-  emLote(e.target, async () => `${await atualizar([...sel], {ativo: false})} conta(s) movida(s) para a lixeira.`);
+$('#b-excluir').onclick = async e => {
+  const n = sel.size, b = e.target;
+  const m = await pedirJustificativa('Excluir contas', `Mover ${n} conta(s) para a lixeira. A mesma justificativa vale para todas. Dá para restaurar depois.`);
+  if (!m) return;
+  emLote(b, async () => `${await excluirComMotivo(selecionadas(), m)} conta(s) movida(s) para a lixeira.`);
 };
 $('#b-restaurar').onclick = e => emLote(e.target, async () => `${await atualizar([...sel], {ativo: true})} conta(s) restaurada(s).`);
-$('#b-apagar').onclick = e => {
+$('#b-apagar').onclick = async e => {
+  const b = e.target;
   const manuais = selecionadas().filter(c => c.origem === 'manual'), notas = sel.size - manuais.length;
   if (!manuais.length) return avisar('Contas que vieram de nota não podem ser apagadas de vez: elas ficam na lixeira para não voltarem na importação.', true);
-  if (!confirm(`Apagar de vez ${manuais.length} conta(s) sem nota? Não dá para desfazer.${notas ? `\n${notas} conta(s) de nota continuam na lixeira.` : ''}`)) return;
-  emLote(e.target, async () => {
+  if (!await pedirJustificativa('Apagar de vez', `Apagar de vez ${manuais.length} conta(s) sem nota. A mesma justificativa vale para todas. Não dá para desfazer.${notas ? ` ${notas} conta(s) de nota continuam na lixeira.` : ''}`)) return;
+  emLote(b, async () => {
     await apagarArquivosDe(manuais);
     for (let i = 0; i < manuais.length; i += 80) ok(await sb.from('contas_pagar').delete().in('id', manuais.slice(i, i + 80).map(c => c.id)));
     return `${manuais.length} conta(s) apagada(s).`;
