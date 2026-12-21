@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lembretes · Contas a pagar</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-pagina="lembretes">
+<div id="login" hidden>
+  <form id="form-login">
+    <div><h1>Contas a pagar</h1><div class="sub">Entre com seu usuário (ou e-mail) e senha.</div></div>
+    <label class="campo">Usuário ou e-mail<input class="input" name="email" autocomplete="username" autocapitalize="none" required></label>
+    <label class="campo">Senha<input class="input" type="password" name="senha" autocomplete="current-password" required></label>
+    <div class="erro" id="login-erro" role="alert" hidden></div>
+    <button class="btn primary">Entrar</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <nav id="menu" aria-label="Menu">
+    <div class="menu-topo"><b>Contas a pagar</b><button type="button" class="btn sm ghost" id="menu-fechar" aria-label="Fechar menu">✕</button></div>
+    <a class="m-item" data-m="contas" href="contas.html">Contas</a>
+    <a class="m-item" data-m="dash" href="dashboard.html">Dashboard</a>
+    <a class="m-item" data-m="cal" href="calendario.html">Calendário</a>
+    <a class="m-item" data-m="lixeira" href="lixeira.html">Lixeira</a>
+    <hr>
+    <a class="m-item" data-m="lembretes" href="lembretes.html" id="m-lembretes">Lembretes</a>
+    <a class="m-item" data-m="relatorio" href="relatorios.html">Relatórios</a>
+    <a class="m-item" data-m="importar" href="importar.html">Importar notas</a>
+    <hr>
+    <button type="button" class="m-item" id="btn-senha">Trocar senha</button>
+    <button type="button" class="m-item" id="btn-sair">Sair</button>
+  </nav>
+  <div id="menu-fundo" hidden></div>
+  <header>
+    <div><button type="button" class="btn sm" id="btn-menu" aria-controls="menu" aria-expanded="false">☰ Menu</button><h1>Lembretes</h1><div class="sub" id="ultima"></div></div>
+    <div class="acoes"><button class="btn primary" id="btn-nova">Nova conta</button></div>
+  </header>
+
+  <section class="painel" id="pagina-lembretes" style="padding:20px"></section>
+</div>
+
+<dialog id="dialogo"></dialog>
+<div id="avisos" role="status"></div>
+<div id="dica" hidden></div>
+<div id="relatorio"></div>
+<datalist id="lista-tags"></datalist>
+<script src="supabase.js"></script>
+<script src="comum.js"></script>
+<script src="lembretes.js"></script>
+</body>
+</html>

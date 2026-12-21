@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lixeira · Contas a pagar</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-pagina="lixeira">
+<div id="login" hidden>
+  <form id="form-login">
+    <div><h1>Contas a pagar</h1><div class="sub">Entre com seu usuário (ou e-mail) e senha.</div></div>
+    <label class="campo">Usuário ou e-mail<input class="input" name="email" autocomplete="username" autocapitalize="none" required></label>
+    <label class="campo">Senha<input class="input" type="password" name="senha" autocomplete="current-password" required></label>
+    <div class="erro" id="login-erro" role="alert" hidden></div>
+    <button class="btn primary">Entrar</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <nav id="menu" aria-label="Menu">
+    <div class="menu-topo"><b>Contas a pagar</b><button type="button" class="btn sm ghost" id="menu-fechar" aria-label="Fechar menu">✕</button></div>
+    <a class="m-item" data-m="contas" href="contas.html">Contas</a>
+    <a class="m-item" data-m="dash" href="dashboard.html">Dashboard</a>
+    <a class="m-item" data-m="cal" href="calendario.html">Calendário</a>
+    <a class="m-item" data-m="lixeira" href="lixeira.html">Lixeira</a>
+    <hr>
+    <a class="m-item" data-m="lembretes" href="lembretes.html" id="m-lembretes">Lembretes</a>
+    <a class="m-item" data-m="relatorio" href="relatorios.html">Relatórios</a>
+    <a class="m-item" data-m="importar" href="importar.html">Importar notas</a>
+    <hr>
+    <button type="button" class="m-item" id="btn-senha">Trocar senha</button>
+    <button type="button" class="m-item" id="btn-sair">Sair</button>
+  </nav>
+  <div id="menu-fundo" hidden></div>
+  <header>
+    <div><button type="button" class="btn sm" id="btn-menu" aria-controls="menu" aria-expanded="false">☰ Menu</button><h1>Lixeira</h1><div class="sub" id="ultima"></div></div>
+    <div class="acoes"><button class="btn primary" id="btn-nova">Nova conta</button></div>
+  </header>
+
+  <div id="view-contas" style="display:grid;gap:16px">
+    <section class="cards" id="cards"></section>
+    <section class="painel">
+      <div class="filtros f-grade">
+        <input class="input" id="busca" type="search" placeholder="Buscar fornecedor, descrição, nota, tag ou CNPJ…" aria-label="Buscar">
+        <select class="input" id="situacao" aria-label="Situação">
+          <option value="aberto">Em aberto</option><option value="vencida">Vencidas</option><option value="30">Vencem em 30 dias</option>
+          <option value="sem-data">Sem vencimento</option><option value="paga">Pagas</option><option value="">Todas</option>
+          <option value="lixeira">Lixeira</option>
+        </select>
+        <select class="input" id="origem" aria-label="Origem">
+          <option value="">Com e sem nota</option><option value="nota">Com nota</option><option value="manual">Sem nota</option>
+        </select>
+        <select class="input" id="f-tag" aria-label="Tag"></select>
+        <label>Vencimento de <input class="input" type="date" id="de"></label>
+        <label>até <input class="input" type="date" id="ate"></label>
+        <button class="btn sm ghost" id="limpar-filtros" hidden>Limpar filtros</button>
+        <span class="sub" id="total"></span>
+      </div>
+      <div class="aviso-lixeira sub" id="aviso-lixeira" hidden>Contas excluídas ficam aqui. As que vieram de nota não podem ser apagadas de vez, para não voltarem na próxima importação do sistema.</div>
+      <div class="bulk" id="bulk" hidden>
+        <span class="strong" id="bulk-info"></span>
+        <span class="grupo" data-ativas><input class="input sm" type="date" id="b-data" aria-label="Data do pagamento"><button class="btn sm primary" id="b-pagar">Marcar pagas</button><button class="btn sm" id="b-desfazer">Desfazer pagamento</button></span>
+        <span class="grupo" data-ativas><select class="input sm" id="b-forma" aria-label="Forma de pagamento"></select><button class="btn sm" id="b-forma-ok">Aplicar forma</button></span>
+        <span class="grupo" data-ativas><input class="input sm" id="b-tag" list="lista-tags" placeholder="Tag" style="width:120px" aria-label="Tag"><button class="btn sm" id="b-tag-add">+ Tag</button><button class="btn sm" id="b-tag-rem">− Tag</button></span>
+        <button class="btn sm danger" id="b-excluir" data-ativas>Excluir</button>
+        <button class="btn sm primary" id="b-restaurar" data-lixeira>Restaurar</button>
+        <button class="btn sm danger" id="b-apagar" data-lixeira>Apagar de vez</button>
+        <button class="btn sm ghost" id="b-limpar" style="margin-left:auto">Limpar seleção</button>
+      </div>
+      <div id="lista"></div>
+    </section>
+  </div>
+</div>
+
+<dialog id="dialogo"></dialog>
+<div id="avisos" role="status"></div>
+<div id="dica" hidden></div>
+<div id="relatorio"></div>
+<datalist id="lista-tags"></datalist>
+<script src="supabase.js"></script>
+<script src="comum.js"></script>
+<script src="contas.js"></script>
+</body>
+</html>

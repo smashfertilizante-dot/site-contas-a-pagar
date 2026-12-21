@@ -270,3 +270,26 @@ dd{margin:0;font-weight:500;overflow-wrap:anywhere}
   #lista tbody tr:not(.sel):hover,button.card:hover,.col:hover,.hb:hover,.dia:hover{background:inherit}
   .dia.vence:hover{background:var(--danger-soft)}
 }
+
+/* ---------- menu lateral ---------- */
+#app{max-width:1440px;grid-template-columns:210px minmax(0,1fr)}
+#app > :not(#menu):not(#menu-fundo){grid-column:2}
+#menu{grid-column:1;grid-row:1/span 20;align-self:start;position:sticky;top:24px;display:grid;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px}
+#menu hr{border:0;border-top:1px solid var(--border);margin:6px 0;width:100%}
+.menu-topo{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 8px;font-size:15px}
+#menu-fechar,#btn-menu{display:none}
+.m-item{border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:8px;font-weight:600;color:var(--text-2);cursor:pointer}
+.m-item:hover{background:var(--hover)}
+.m-item[aria-current="true"]{background:var(--primary-soft);color:var(--primary)}
+a.m-item{display:block;text-decoration:none}
+#pagina-lembretes .lembretes{display:grid;gap:14px}
+@media (max-width:960px){
+  #app{grid-template-columns:minmax(0,1fr)}
+  #app > :not(#menu):not(#menu-fundo){grid-column:1}
+  #menu{position:fixed;top:0;left:0;bottom:0;width:min(280px,85vw);z-index:60;border-radius:0 12px 12px 0;transform:translateX(-105%);transition:transform .2s;overflow-y:auto;align-content:start}
+  #menu.aberto{transform:none;box-shadow:var(--shadow-lg)}
+  #menu-fundo{position:fixed;inset:0;z-index:55;background:rgba(16,24,40,.45)}
+  #menu-fechar{display:inline-block}
+  #btn-menu{display:inline-block;margin-bottom:8px}
+  header .acoes{grid-template-columns:minmax(0,1fr)!important}
+}

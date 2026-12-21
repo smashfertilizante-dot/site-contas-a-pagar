@@ -857,14 +857,12 @@ function mostrarLembretes(automatico = false) {
     ${vencidas.length ? `<div class="erro l-vencidas"><span><b>${plural(vencidas.length, 'conta')} vencida${vencidas.length === 1 ? '' : 's'} sem pagar</b><br>${brl(soma(vencidas))}</span>
       <button type="button" class="btn sm" id="l-vencidas">Ver vencidas</button></div>` : ''}
     ${[...porDia].map(([d, itens]) => `<section class="lembrete-grupo"><h3><span>Vence ${nomeDia(d).replace(/^./, x => x.toLowerCase())}</span><span class="num">${brl(soma(itens))}</span></h3>
-      ${itens.map(c => itemConta(c)).join('')}</section>`).join('')}
+      ${itens.map(c => itemConta(c, false)).join('')}</section>`).join('')}
     <div class="sub">O aviso aparece no dia anterior ao vencimento; o que vence no sábado ou domingo é avisado na quinta. Toque numa conta para abrir.</div>
     <div class="rodape fixo"><button type="button" class="btn" id="l-cal">Ver no calendário</button><button class="btn primary">Ok</button></div></form>`;
   dlg.querySelector('form').onclick = async e => {
-    const p = e.target.closest('[data-pagar]'), ab = e.target.closest('[data-abrir]');
-    if (p && !confirmouPagar(p)) return;
-    if (p) { p.disabled = true; try { await pagarHoje(p.dataset.pagar); mostrarLembretes(); } catch (x) { falha(x); p.disabled = false; } }
-    else if (e.target.id === 'l-vencidas') { dlg.close(); irParaLista({situacao: 'vencida'}); }
+    const ab = e.target.closest('[data-abrir]');
+    if (e.target.id === 'l-vencidas') { dlg.close(); irParaLista({situacao: 'vencida'}); }
     else if (e.target.id === 'l-cal') { dlg.close(); calMes = hoje().slice(0, 7); calDia = l[0]?.vencimento || hoje(); mostrar('cal'); }
     else if (ab) { dlg.close(); abrir(contas.find(c => c.id === ab.dataset.abrir)); }
   };
