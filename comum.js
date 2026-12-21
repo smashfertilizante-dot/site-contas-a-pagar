@@ -102,6 +102,15 @@ $('#form-login').onsubmit = async e => {
   } catch (x) { er.textContent = /fetch/i.test(x.message) ? 'Sem conexão com o servidor. Tente de novo.' : x.message; er.hidden = false; }
   finally { b.disabled = false; }
 };
+// Mostrar/ocultar a senha na tela de entrada.
+$('#ver-senha').onclick = () => {
+  const i = $('#form-login [name=senha]'), b = $('#ver-senha'), ver = i.type === 'password';
+  i.type = ver ? 'text' : 'password';
+  b.textContent = ver ? 'Ocultar' : 'Mostrar';
+  b.setAttribute('aria-label', ver ? 'Ocultar senha' : 'Mostrar senha');
+  b.setAttribute('aria-pressed', ver);
+  i.focus();
+};
 $('#btn-sair').onclick = async () => { await sb.auth.signOut({scope: 'local'}); location.reload(); };
 $('#btn-senha').onclick = () => {
   dlg.innerHTML = `<form><h2>Trocar senha</h2>

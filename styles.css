@@ -293,3 +293,5 @@ a.m-item{display:block;text-decoration:none}
   #btn-menu{display:inline-block;margin-bottom:8px}
   header .acoes{grid-template-columns:minmax(0,1fr)!important}
 }
+.senha-campo{display:flex;gap:6px;align-items:center}
+.senha-campo .input{flex:1}

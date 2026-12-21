@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Lembretes · Contas a pagar</title>
-<link rel="stylesheet" href="styles.css?v=20261221">
+<link rel="stylesheet" href="styles.css?v=20261221b">
 </head>
 <body data-pagina="lembretes">
 <div id="login" hidden>
   <form id="form-login">
     <div><h1>Contas a pagar</h1><div class="sub">Entre com seu usuário (ou e-mail) e senha.</div></div>
     <label class="campo">Usuário ou e-mail<input class="input" name="email" autocomplete="username" autocapitalize="none" required></label>
-    <label class="campo">Senha<input class="input" type="password" name="senha" autocomplete="current-password" required></label>
+    <label class="campo">Senha<span class="senha-campo"><input class="input" type="password" name="senha" autocomplete="current-password" required><button type="button" class="btn sm" id="ver-senha" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></span></label>
     <div class="erro" id="login-erro" role="alert" hidden></div>
     <button class="btn primary">Entrar</button>
   </form>
@@ -47,8 +47,8 @@
 <div id="dica" hidden></div>
 <div id="relatorio"></div>
 <datalist id="lista-tags"></datalist>
-<script src="supabase.js?v=20261221"></script>
-<script src="comum.js?v=20261221"></script>
-<script src="lembretes.js?v=20261221"></script>
+<script src="supabase.js?v=20261221b"></script>
+<script src="comum.js?v=20261221b"></script>
+<script src="lembretes.js?v=20261221b"></script>
 </body>
 </html>
