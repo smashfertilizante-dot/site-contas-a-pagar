@@ -72,11 +72,34 @@ const falha = e => avisar(/fetch/i.test(e.message) ? 'Sem conexão com o servido
 const ok = r => { if (r.error) throw r.error; return r.data; };
 
 // ---------------------------------------------------------------- acesso
+// ---------------------------------------------------------------- tema (fonte da verdade: tabela contas_pagar_preferencias)
+// O navegador guarda só uma cópia do tema para pintar a página certa antes do login responder (sem piscar).
+const TEMA_CACHE = 'contas-a-pagar-tema';
+let temaUsuario = '';
+function aplicarTema(t) {
+  temaUsuario = t === 'claro' || t === 'escuro' ? t : '';
+  if (temaUsuario) document.documentElement.dataset.tema = temaUsuario; else delete document.documentElement.dataset.tema;
+  try { temaUsuario ? localStorage.setItem(TEMA_CACHE, temaUsuario) : localStorage.removeItem(TEMA_CACHE); } catch { /* sem cópia local */ }
+  for (const r of $$('input[name=tema]')) r.checked = r.value === temaUsuario;
+}
+async function carregarTema() {
+  const {data, error} = await sb.from('contas_pagar_preferencias').select('tema').maybeSingle();
+  if (!error) aplicarTema(data?.tema || '');
+}
+async function salvarTema(t) {
+  const antes = temaUsuario;
+  aplicarTema(t);
+  const {data: {user}} = await sb.auth.getUser();
+  const {error} = await sb.from('contas_pagar_preferencias').upsert({user_id: user.id, tema: temaUsuario, atualizado_em: new Date().toISOString()});
+  if (error) { aplicarTema(antes); falha(error); }
+}
+
 async function entrar() {
   const {data: {session}} = await sb.auth.getSession();
   if (!session) { $('#app').hidden = true; $('#login').hidden = false; return; }
   const dados = buscarDados(); dados.catch(() => {}); // busca os dados junto com a checagem de acesso
   const meuAcesso = sb.rpc('contas_pagar_meu_acesso').then(ok, () => null);
+  carregarTema();
   if (!ok(await sb.rpc('pode_contas_pagar'))) {
     await sb.auth.signOut({scope: 'local'});
     $('#login').hidden = false;

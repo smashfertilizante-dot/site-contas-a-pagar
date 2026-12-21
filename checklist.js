@@ -1,11 +1,17 @@
-// checklist.js: lista de tarefas guardada só neste navegador (localStorage), sem usar o banco de dados.
-const CHAVE_CK = 'contas-a-pagar-checklist';
-const lerItens = () => { try { const v = JSON.parse(localStorage.getItem(CHAVE_CK) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
-const gravarItens = itens => { try { localStorage.setItem(CHAVE_CK, JSON.stringify(itens)); } catch { avisar('Não deu para guardar a checklist neste navegador.', true); } };
-let itensCk = lerItens();
-const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+// checklist.js: lista de tarefas de cada usuário, guardada no banco (tabela contas_pagar_checklist).
+// Cada pessoa vê e altera só os próprios itens (regra RLS no banco).
+let itensCk = [], ckCarregada = false;
+try { localStorage.removeItem('contas-a-pagar-checklist'); } catch { /* versão antiga guardava aqui */ }
+
+async function carregarChecklist() {
+  const {data, error} = await sb.from('contas_pagar_checklist')
+    .select('id,texto,feito,criado_em').order('criado_em').order('id');
+  if (error) { falha(error); return; }
+  itensCk = data; ckCarregada = true; desenharChecklist();
+}
 
 function desenharChecklist() {
+  if (!ckCarregada) { $('#ck-contador').textContent = 'Carregando…'; carregarChecklist(); return; }
   const feitos = itensCk.filter(i => i.feito).length;
   $('#ck-contador').textContent = itensCk.length ? `${feitos} de ${itensCk.length} concluídos` : 'Nenhum item ainda. Adicione o primeiro acima.';
   $('#ck-lista').innerHTML = itensCk.map(i => `<li class="${i.feito ? 'feito' : ''}" data-id="${esc(i.id)}">
@@ -14,23 +20,25 @@ function desenharChecklist() {
     <button type="button" class="btn sm" data-ck="editar">Editar</button>
     <button type="button" class="btn sm danger" data-ck="excluir">Excluir</button></li>`).join('');
 }
-const salvarEDesenhar = () => { gravarItens(itensCk); desenharChecklist(); };
 
-$('#ck-form').onsubmit = e => {
+$('#ck-form').onsubmit = async e => {
   e.preventDefault();
-  const f = e.target, texto = f.texto.value.trim();
+  const f = e.target, texto = f.texto.value.trim(), botao = f.querySelector('button');
   if (!texto) { $('#ck-erro').textContent = 'Escreva o texto do item.'; $('#ck-erro').hidden = false; f.texto.focus(); return; }
-  $('#ck-erro').hidden = true;
-  itensCk.push({id: novoId(), texto, feito: false, criado_em: new Date().toISOString()});
-  f.reset(); f.texto.focus();
-  salvarEDesenhar();
+  $('#ck-erro').hidden = true; botao.disabled = true;
+  const {data, error} = await sb.from('contas_pagar_checklist').insert({texto}).select('id,texto,feito,criado_em').single();
+  botao.disabled = false;
+  if (error) { falha(error); return; }
+  itensCk.push(data); f.reset(); f.texto.focus(); desenharChecklist();
 };
 
-$('#ck-lista').addEventListener('change', e => {
+$('#ck-lista').addEventListener('change', async e => {
   const li = e.target.closest('li'), item = li && itensCk.find(i => i.id === li.dataset.id);
   if (!item) return;
-  item.feito = e.target.checked;
-  salvarEDesenhar();
+  const feito = e.target.checked; e.target.disabled = true;
+  const {error} = await sb.from('contas_pagar_checklist').update({feito}).eq('id', item.id);
+  if (error) { falha(error); e.target.checked = item.feito; e.target.disabled = false; return; }
+  item.feito = feito; desenharChecklist();
 });
 
 $('#ck-lista').addEventListener('click', e => {
@@ -44,18 +52,19 @@ $('#ck-lista').addEventListener('click', e => {
     aoSalvar(async f => {
       const t = f.texto.value.trim();
       if (!t) throw new Error('Escreva o texto do item.');
-      item.texto = t; salvarEDesenhar();
+      const {error} = await sb.from('contas_pagar_checklist').update({texto: t}).eq('id', item.id);
+      if (error) throw error;
+      item.texto = t; desenharChecklist();
       return 'Item atualizado.';
     }, false);
   } else {
     dlg.innerHTML = `<form><h2>Excluir item</h2><div class="sub">Excluir "${esc(item.texto)}" da checklist? Não dá para desfazer.</div>
       <div class="rodape"><button type="button" class="btn" data-fechar>Cancelar</button><button class="btn primary danger">Excluir</button></div></form>`;
     aoSalvar(async () => {
-      itensCk = itensCk.filter(i => i.id !== item.id); salvarEDesenhar();
+      const {error} = await sb.from('contas_pagar_checklist').delete().eq('id', item.id);
+      if (error) throw error;
+      itensCk = itensCk.filter(i => i.id !== item.id); desenharChecklist();
       return 'Item excluído.';
     }, false);
   }
 });
-
-// Outra aba do navegador mudou a lista: atualiza esta.
-addEventListener('storage', e => { if (e.key === CHAVE_CK) { itensCk = lerItens(); desenharChecklist(); } });
