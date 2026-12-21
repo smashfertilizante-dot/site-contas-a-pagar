@@ -1,9 +1,10 @@
 // configuracoes.js: usuário conectado, trocar senha, sair e tema (guardado no localStorage deste navegador).
 function desenharConfig() {
   $('#cfg-usuario').textContent = usuario || '—';
+  $('#cfg-sair').textContent = usuario ? `Sair (${usuario})` : 'Sair';
 }
-$('#cfg-senha').onclick = () => $('#btn-senha').click();
-$('#cfg-sair').onclick = () => $('#btn-sair').click();
+$('#cfg-senha').onclick = trocarSenha;
+$('#cfg-sair').onclick = sair;
 // Tema: "" = automático (segue o sistema), "claro" ou "escuro".
 const TEMA = 'contas-a-pagar-tema';
 const temaAtual = () => { try { return localStorage.getItem(TEMA) || ''; } catch { return ''; } };

@@ -83,7 +83,6 @@ async function entrar() {
   }
   const email = session.user.email || '';
   usuario = email.endsWith('@fitthos.local') ? email.split('@')[0].replace(/^./, c => c.toUpperCase()) : email;
-  $('#btn-sair').textContent = `Sair (${usuario})`;
   await carregar(dados);
   $('#login').hidden = true;
   $('#app').hidden = false;
@@ -112,8 +111,8 @@ $('#ver-senha').onclick = () => {
   b.setAttribute('aria-pressed', ver);
   i.focus();
 };
-$('#btn-sair').onclick = async () => { await sb.auth.signOut({scope: 'local'}); location.reload(); };
-$('#btn-senha').onclick = () => {
+const sair = async () => { await sb.auth.signOut({scope: 'local'}); location.reload(); };
+const trocarSenha = () => {
   dlg.innerHTML = `<form><h2>Trocar senha</h2>
     <label class="campo">Nova senha<input class="input" type="password" name="senha" minlength="8" autocomplete="new-password" required></label>
     <div class="rodape"><button type="button" class="btn" data-fechar>Cancelar</button><button class="btn primary">Salvar senha</button></div></form>`;
