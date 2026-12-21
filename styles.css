@@ -326,3 +326,13 @@ a.m-item{display:block;text-decoration:none}
 @keyframes folha{0%,100%{transform:scale(.9) rotate(-6deg);opacity:.75}50%{transform:scale(1.05) rotate(6deg);opacity:1}}
 @keyframes folha2{0%,100%{transform:rotate(0)}50%{transform:rotate(-10deg)}}
 @media (prefers-reduced-motion:reduce){#carregando svg,#carregando .f2{animation:none}}
+
+/* Configurações: usuários */
+.usuarios{padding:20px;display:grid;gap:12px}
+.usuarios-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tabela-usuarios{width:100%;border-collapse:collapse}
+.tabela-usuarios th,.tabela-usuarios td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+.tabela-usuarios th{color:var(--muted);font-weight:600;font-size:12.5px}
+.tabela-usuarios td:last-child{text-align:right;white-space:nowrap}
+.telas-opcoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px;border:1px solid var(--border);border-radius:8px;padding:10px}
+.telas-opcoes label{display:flex;gap:6px;align-items:center}

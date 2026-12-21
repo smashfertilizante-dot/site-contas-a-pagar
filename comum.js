@@ -56,7 +56,7 @@ const situacao = c => !c.ativo ? 'lixeira' : c.pago_em ? 'paga' : !c.vencimento 
 const noPrazo30 = c => !c.pago_em && c.vencimento && c.vencimento >= hoje() && c.vencimento <= em30();
 const docConta = c => c.origem === 'nota' && c.nota_chave ? `NF ${c.documento || ''}` : (c.documento || 'Sem nota');
 const dlg = $('#dialogo');
-let contas = [], usuario = '', danfes = new Set();
+let contas = [], usuario = '', danfes = new Set(), acesso = null; // acesso = {papel, telas} (telas null = todas)
 const sel = new Set();
 const ativas = () => contas.filter(c => c.ativo);
 const todasTags = () => [...new Set(contas.flatMap(c => c.tags || []))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
@@ -76,6 +76,7 @@ async function entrar() {
   const {data: {session}} = await sb.auth.getSession();
   if (!session) { $('#app').hidden = true; $('#login').hidden = false; return; }
   const dados = buscarDados(); dados.catch(() => {}); // busca os dados junto com a checagem de acesso
+  const meuAcesso = sb.rpc('contas_pagar_meu_acesso').then(ok, () => null);
   if (!ok(await sb.rpc('pode_contas_pagar'))) {
     await sb.auth.signOut({scope: 'local'});
     $('#login').hidden = false;
@@ -83,6 +84,8 @@ async function entrar() {
   }
   const email = session.user.email || '';
   usuario = email.endsWith('@fitthos.local') ? email.split('@')[0].replace(/^./, c => c.toUpperCase()) : email;
+  acesso = await meuAcesso;
+  if (!aplicarPermissoes()) return; // foi para uma tela permitida
   await carregar(dados);
   $('#login').hidden = true;
   $('#app').hidden = false;
@@ -619,7 +622,17 @@ function desenharPagina() {
   for (const f of ['desenhar', 'desenharDash', 'desenharCal', 'desenharLembretes', 'desenharRelatorio', 'desenharConfig']) if (typeof window[f] === 'function') window[f]();
 }
 // Os lembretes abrem sozinhos uma vez por sessão do navegador (antes: a cada vez que o site abria).
+// Permissões por tela: esconde do menu as telas não liberadas e sai de uma tela proibida.
+const podeTela = m => m === 'config' || !Array.isArray(acesso?.telas) || acesso.telas.includes(m);
+function aplicarPermissoes() {
+  $$('#menu [data-m]').forEach(a => { a.hidden = !podeTela(a.dataset.m); });
+  if (podeTela(PAGINA)) return true;
+  const primeira = $$('#menu [data-m]').find(a => !a.hidden);
+  location.replace(primeira ? primeira.getAttribute('href') : 'configuracoes.html');
+  return false;
+}
 function lembretesAutomaticos() {
+  if (!podeTela('lembretes')) return;
   if (PAGINA === 'lembretes') { sessionStorage.setItem('lembretes-vistos', '1'); return; }
   if (!lembretes().length || sessionStorage.getItem('lembretes-vistos')) return;
   sessionStorage.setItem('lembretes-vistos', '1');
