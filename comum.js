@@ -673,5 +673,14 @@ $('#btn-nova').onclick = () => abrir(null);
   menu.addEventListener('click', e => { if (e.target.closest('button')) abrirMenu(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('aberto')) abrirMenu(false); });
 })();
+// Botão Atualizar: recarrega a página para buscar os dados mais novos do banco.
+(() => {
+  const acoes = $('header .acoes'); if (!acoes) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'btn'; b.id = 'btn-atualizar';
+  b.textContent = '⟳ Atualizar'; b.title = 'Atualizar a página'; b.setAttribute('aria-label', 'Atualizar a página');
+  b.onclick = () => { b.disabled = true; b.textContent = 'Atualizando…'; location.reload(); };
+  acoes.prepend(b);
+})();
 // Entra depois que o script da página foi carregado.
 addEventListener('DOMContentLoaded', () => entrar().catch(e => { $('#login').hidden = false; falha(e); }).finally(() => $('#carregando')?.remove()));
