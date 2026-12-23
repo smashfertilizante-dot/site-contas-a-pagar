@@ -112,7 +112,7 @@ async function entrar() {
   await carregar(dados);
   $('#login').hidden = true;
   $('#app').hidden = false;
-  lembretesAutomaticos();
+  lembretesNaEntrada();
 }
 $('#form-login').onsubmit = async e => {
   e.preventDefault();
@@ -124,6 +124,8 @@ $('#form-login').onsubmit = async e => {
     const {error} = await sb.auth.signInWithPassword({email: login.includes('@') ? login : `${login}@fitthos.local`, password: f.senha.value});
     if (error) throw error.code === 'invalid_credentials' ? new Error('Usuário ou senha incorretos.') : error;
     f.senha.value = '';
+    // Depois do login a primeira tela é o Dashboard (menos em link com filtro e dentro do ControleNF).
+    if (PAGINA !== 'dash' && !location.search && parent === window && !window.opener) return location.replace('dashboard.html');
     await entrar();
   } catch (x) { er.textContent = /fetch/i.test(x.message) ? 'Sem conexão com o servidor. Tente de novo.' : x.message; er.hidden = false; }
   finally { b.disabled = false; }
@@ -137,7 +139,7 @@ $('#ver-senha').onclick = () => {
   b.setAttribute('aria-pressed', ver);
   i.focus();
 };
-const sair = async () => { await sb.auth.signOut({scope: 'local'}); location.reload(); };
+const sair = async () => { await sb.auth.signOut({scope: 'local'}); sessionStorage.removeItem('lembretes-vistos'); location.reload(); };
 const trocarSenha = () => {
   dlg.innerHTML = `<form><h2>Trocar senha</h2>
     <label class="campo">Nova senha<input class="input" type="password" name="senha" minlength="8" autocomplete="new-password" required></label>
@@ -644,7 +646,6 @@ function desenharPagina() {
   if (!preparada && typeof prepararPagina === 'function') { preparada = true; prepararPagina(); }
   for (const f of ['desenhar', 'desenharDash', 'desenharCal', 'desenharLembretes', 'desenharRelatorio', 'desenharConfig', 'desenharChecklist']) if (typeof window[f] === 'function') window[f]();
 }
-// Os lembretes abrem sozinhos uma vez por sessão do navegador (antes: a cada vez que o site abria).
 // Permissões por tela: esconde do menu as telas não liberadas e sai de uma tela proibida.
 const podeTela = m => m === 'config' || m === 'checklist' || !Array.isArray(acesso?.telas) || acesso.telas.includes(m);
 // Se a abertura com a logo ainda está tocando (abertura.js), a troca automática de tela espera ela acabar.
@@ -652,16 +653,9 @@ const trocarTela = ir => window.abertura ? window.abertura.depois(ir) : ir();
 function aplicarPermissoes() {
   $$('#menu [data-m]').forEach(a => { a.hidden = !podeTela(a.dataset.m); });
   if (podeTela(PAGINA)) return true;
-  const primeira = $$('#menu [data-m]').find(a => !a.hidden);
-  trocarTela(() => location.replace(primeira ? primeira.getAttribute('href') : 'configuracoes.html'));
+  const primeira = $$('#menu [data-m]').find(a => !a.hidden && a.dataset.m !== 'lembretes'); // Lembretes é janela, não tela
+  trocarTela(() => location.replace((primeira ? primeira.getAttribute('href') : 'configuracoes.html') + (params.has('lembretes') ? '?lembretes=1' : '')));
   return false;
-}
-function lembretesAutomaticos() {
-  if (!podeTela('lembretes')) return;
-  if (PAGINA === 'lembretes') { sessionStorage.setItem('lembretes-vistos', '1'); return; }
-  if (!lembretes().length || sessionStorage.getItem('lembretes-vistos')) return;
-  sessionStorage.setItem('lembretes-vistos', '1');
-  trocarTela(() => { location.href = 'lembretes.html'; });
 }
 const params = new URLSearchParams(location.search);
 $('#btn-nova').onclick = () => abrir(null);

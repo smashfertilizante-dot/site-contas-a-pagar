@@ -35,7 +35,10 @@
   // Com "segurar", a logo fica parada na tela até a próxima página aparecer.
   let acabou, segurar = false;
   const fim = new Promise(r => { acabou = r; });
-  window.abertura = {depois: fn => { segurar = true; fim.then(fn); }};
+  let sumiu;
+  const fora = new Promise(r => { sumiu = r; });
+  // "aoSumir": para o que deve aparecer só depois que a logo sair da tela (ex.: lembretes).
+  window.abertura = {depois: fn => { segurar = true; fim.then(fn); }, aoSumir: fn => { fora.then(fn); }};
   addEventListener('pageshow', e => { if (e.persisted) tela.remove(); }); // voltou pelo botão Voltar
 
   let saindo = false;
@@ -47,7 +50,7 @@
     if (segurar) return;
     window.abertura = null;
     tela.classList.add('ab-sai');
-    setTimeout(() => tela.remove(), 400);
+    setTimeout(() => { tela.remove(); sumiu(); }, 400);
   };
   tela.addEventListener('click', sair);
   addEventListener('keydown', sair);

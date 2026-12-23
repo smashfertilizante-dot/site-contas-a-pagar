@@ -3,11 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="refresh" content="0; url=contas.html">
+<noscript><meta http-equiv="refresh" content="0; url=dashboard.html"></noscript>
 <title>Contas a pagar</title>
 </head>
 <body>
-<script>location.replace('contas.html' + location.search);</script>
-<a href="contas.html">Abrir contas a pagar</a>
+<script>
+// A página inicial é o Dashboard. Links antigos com filtros (ex.: ?situacao=vencida) continuam abrindo a lista de contas.
+var p = new URLSearchParams(location.search);
+var filtro = ['situacao', 'busca', 'tag', 'de', 'ate'].some(function (k) { return p.has(k); });
+location.replace(filtro ? 'contas.html' + location.search : 'dashboard.html');
+</script>
+<a href="dashboard.html">Abrir contas a pagar</a>
 </body>
 </html>

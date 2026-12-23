@@ -289,7 +289,10 @@ dd{margin:0;font-weight:500;overflow-wrap:anywhere}
 .m-item:hover{background:var(--hover)}
 .m-item[aria-current="true"]{background:var(--primary-soft);color:var(--primary)}
 a.m-item{display:block;text-decoration:none}
-#pagina-lembretes .lembretes{display:grid;gap:14px}
+#dialogo-lembretes .lembretes{display:grid;gap:14px;padding:0 24px 22px}
+#dialogo-lembretes .l-topo{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;background:var(--surface);margin:0 -24px;padding:18px 24px 10px}
+#l-fechar{min-width:40px;min-height:40px;justify-content:center}
+@media (max-width:700px){#dialogo-lembretes .lembretes{padding:0 16px 16px}#dialogo-lembretes .l-topo{margin:0 -16px;padding:14px 16px 8px}}
 @media (max-width:960px){
   #app{grid-template-columns:minmax(0,1fr)}
   #app > :not(#menu):not(#menu-fundo){grid-column:1}
