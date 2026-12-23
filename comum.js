@@ -652,7 +652,7 @@ function desenharPagina() {
 async function mostrarLembretes() {
   try {
     if (typeof lembretesNaEntrada !== 'function') await new Promise((certo, erro) => {
-      document.head.append(Object.assign(document.createElement('script'), {src: 'lembretes.js?v=20261223d', onload: certo, onerror: erro}));
+      document.head.append(Object.assign(document.createElement('script'), {src: 'lembretes.js?v=20261223f', onload: certo, onerror: erro}));
     });
     lembretesNaEntrada();
   } catch (e) { console.error('Lembretes indisponíveis:', e); }

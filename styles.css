@@ -370,3 +370,95 @@ a.m-item{display:block;text-decoration:none}
 @keyframes ab-surge{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ab-toca .ab-letra,.ab-toca .ab-sub{animation-name:ab-surge}}
 @media print{#abertura{display:none}}
+
+/* ---------- janela de lembretes ---------- */
+.lb{--lb-pronto:1;--lb-verde:#00614a;--lb-verde-2:#0a7f5c;--lb-folha:#8cc63f;--lb-verm:#c81e1e;--lb-lar:#b45309;--lb-ama:#b45309;--lb-dep:#00614a;
+  width:min(680px,calc(100vw - 24px));max-height:min(860px,calc(100dvh - 24px));border-radius:20px;overflow:hidden;flex-direction:column;background:var(--bg)}
+.lb[open]{display:flex}
+:root[data-tema="escuro"] .lb{--lb-verm:#ff8a80;--lb-lar:#ffb057;--lb-ama:#ffb057;--lb-dep:#6fd6a5}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .lb{--lb-verm:#ff8a80;--lb-lar:#ffb057;--lb-ama:#ffb057;--lb-dep:#6fd6a5}}
+.lb-topo{position:relative;display:grid;gap:14px;flex:none;padding:20px 24px 22px;color:#fff;background:linear-gradient(120deg,var(--lb-verde),var(--lb-verde-2));border-bottom:4px solid var(--lb-folha);overflow:hidden}
+.lb-topo > :not(.lb-folha){position:relative}
+.lb-folha{position:absolute;right:-18px;bottom:-46px;width:190px;height:190px;opacity:.2;pointer-events:none}
+.lb-folha svg,.lb-vazio svg{width:100%;height:100%;fill:var(--lb-folha)}
+.lb-titulo{display:flex;gap:12px;align-items:center}
+.lb-titulo > div{flex:1;min-width:0;font-size:13.5px;line-height:1.35}
+.lb-titulo h2{font-size:20px;font-weight:700}
+.lb-sino{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#f7941d;transform-origin:50% 0}
+.lb-sino svg{width:26px;height:26px;fill:#fff;transform-origin:50% 10%}
+#dialogo-lembretes.lb #l-fechar{align-self:flex-start;width:42px;height:42px;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font-size:16px;cursor:pointer}
+#dialogo-lembretes.lb #l-fechar:hover{background:rgba(255,255,255,.3)}
+.lb-topo :focus-visible{outline-color:#fff}
+.lb-total{display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap;font-size:15px;font-weight:600}
+.lb-total b{font-size:38px;line-height:1.1;font-weight:800;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.lb-corpo{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;align-content:start;gap:20px;padding:18px 24px}
+.lb-grupo{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);--c:var(--lb-dep)}
+.lb-vencida{--c:var(--lb-verm)}.lb-hoje{--c:var(--lb-lar)}.lb-amanha{--c:var(--lb-ama)}
+.lb-grupo h3{margin:0;display:flex;gap:4px 12px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;font-size:15px;font-weight:700;color:var(--c)}
+.lb-cartao{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:start;padding:14px 16px 14px 20px;border-radius:14px;background:var(--surface);border:1px solid var(--border);cursor:pointer;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.lb-cartao::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--faixa,var(--c))}
+.lb-vencida .lb-cartao{--faixa:#dc2626;background:color-mix(in srgb,#dc2626 7%,var(--surface));border-color:color-mix(in srgb,#dc2626 30%,var(--border))}
+.lb-hoje .lb-cartao{--faixa:#f7941d;background:color-mix(in srgb,#f7941d 9%,var(--surface));border-color:color-mix(in srgb,#f7941d 40%,var(--border))}
+.lb-amanha .lb-cartao{--faixa:#f7941d}
+.lb-cartao:hover{border-color:var(--c)}
+.lb-nome{border:0;padding:0;background:none;text-align:left;font-size:15.5px;font-weight:700;line-height:1.3;cursor:pointer}
+.lb-cartao:has(.lb-nome:focus-visible){outline:2px solid var(--primary);outline-offset:2px}
+.lb-nome:focus-visible{outline:0}
+.lb-valor{font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lb-dados{grid-column:1/-1;display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600}
+.lb-prazo,.lb-forma{padding:3px 10px;border-radius:999px}
+.lb-prazo{color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
+.lb-forma{color:var(--text-2);background:var(--hover);border:1px solid var(--border)}
+.lb-ver{justify-self:start;color:var(--c);border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+.lb-vazio{display:grid;justify-items:center;gap:4px;padding:26px 0;text-align:center;font-size:17px}
+.lb-vazio svg{width:56px;height:56px}
+.lb-pe{flex:none;display:flex;gap:10px;justify-content:flex-end;padding:14px 24px;background:var(--surface);border-top:1px solid var(--border)}
+.lb-pe .btn{min-height:42px;padding-left:20px;padding-right:20px}
+.btn.lb-verde{background:var(--lb-verde);border-color:var(--lb-verde);color:#fff}
+.btn.lb-verde:hover{background:var(--lb-verde-2)}
+@media (max-width:600px){
+  .lb-topo{padding:16px 16px 18px;gap:12px}.lb-total b{font-size:32px}
+  .lb-corpo{padding:16px}.lb-pe{padding:12px 16px}.lb-pe .btn{flex:1;padding-left:8px;padding-right:8px}
+  .lb-valor{font-size:17px}
+}
+/* Tela baixa (celular deitado): tudo rola junto */
+@media (max-height:480px){.lb{overflow-y:auto}.lb-corpo{flex:none;overflow:visible}}
+
+/* Entrada: a janela sobe, o sino balança e os cartões chegam em sequência */
+.lb-entra[open]{animation:lb-janela .42s cubic-bezier(.2,1.1,.35,1) backwards}
+.lb-entra[open]::backdrop{animation:lb-fundo .3s ease-out backwards}
+.lb-entra .lb-sino{animation:lb-salta .45s .16s cubic-bezier(.2,1.5,.4,1) backwards}
+.lb-entra .lb-sino svg{animation:lb-sino .8s .5s ease-in-out}
+.lb-entra .lb-total{animation:lb-sobe .4s .2s cubic-bezier(.2,.9,.3,1) backwards}
+.lb-entra .lb-folha{animation:lb-folha .8s .1s cubic-bezier(.2,.9,.3,1) backwards}
+.lb-entra :is(.lb-cartao,.lb-grupo h3,.lb-ver){animation:lb-sobe .38s calc(200ms + min(var(--i),9)*50ms) cubic-bezier(.2,.9,.3,1) backwards}
+.lb-entra .lb-vazio{animation:lb-sobe .4s .3s backwards}
+@keyframes lb-janela{from{opacity:0;transform:translateY(46px) scale(.92)}}
+@keyframes lb-fundo{from{opacity:0}}
+@keyframes lb-sobe{from{opacity:0;transform:translateY(22px)}}
+@keyframes lb-salta{from{opacity:0;transform:scale(.3)}}
+@keyframes lb-folha{from{opacity:0;transform:rotate(-35deg) scale(.6)}}
+@keyframes lb-sino{20%{transform:rotate(16deg)}40%{transform:rotate(-13deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+/* Saída: vale para X, Esc, clique fora e botões. A janela some por cima da página, que já aceita cliques. */
+.lb{transition:opacity .24s .14s ease-in,transform .38s cubic-bezier(.5,-.25,.8,.5),display .38s allow-discrete,overlay .38s allow-discrete}
+.lb::backdrop{transition:opacity .38s ease-in,display .38s allow-discrete,overlay .38s allow-discrete}
+.lb:not([open]){opacity:0;transform:translateY(60px) scale(.88);pointer-events:none}
+.lb:not([open])::backdrop{opacity:0;pointer-events:none}
+.lb :is(.lb-cartao,.lb-grupo h3,.lb-ver){transition:transform .22s ease-in,opacity .2s ease-in}
+.lb:not([open]) :is(.lb-cartao,.lb-grupo h3,.lb-ver){opacity:0;transform:translateY(20px);transition-delay:calc(min(var(--i),6)*20ms)}
+@media (prefers-reduced-motion:reduce){
+  .lb-entra[open],.lb-entra[open] *{animation:none!important}
+  .lb-entra[open]{animation:lb-fundo .15s!important}
+  .lb-entra[open]::backdrop{animation-duration:.15s}
+  .lb,.lb::backdrop{transition-duration:.12s;transition-delay:0s}
+  .lb:not([open]),.lb:not([open]) :is(.lb-cartao,.lb-grupo h3,.lb-ver){transform:none;transition:none;opacity:1}
+}
+/* Item do menu: destaque quando há lembretes; o sino balança só uma vez ao abrir a página */
+#m-lembretes{display:flex;align-items:center;gap:8px}
+#m-lembretes::before{content:"";flex:none;width:17px;height:17px;background:currentColor;transform-origin:50% 10%;--s:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a2 2 0 0 0-2 2v.5A6.5 6.5 0 0 0 5.5 11v4L4 17v1h16v-1l-1.5-2v-4A6.5 6.5 0 0 0 14 4.5V4a2 2 0 0 0-2-2zM9.5 19.5a2.5 2.5 0 0 0 5 0z'/%3E%3C/svg%3E");-webkit-mask:var(--s) center/contain no-repeat;mask:var(--s) center/contain no-repeat}
+#m-lembretes .badge{margin-left:auto}
+#m-lembretes:has(.badge){background:#00614a;color:#fff}
+#m-lembretes:has(.badge):hover{background:#0a7f5c}
+#m-lembretes:has(.badge) .badge{background:#f7941d;color:#2b1600;font-weight:700}
+#m-lembretes:has(.badge)::before{animation:lb-sino .9s .6s ease-in-out}
+@media (prefers-reduced-motion:reduce){#m-lembretes::before{animation:none!important}}
