@@ -37,8 +37,9 @@
   const fim = new Promise(r => { acabou = r; });
   let sumiu;
   const fora = new Promise(r => { sumiu = r; });
+  // "aoSair": quando a logo começa a sumir (entrada da tela); não segura a logo.
   // "aoSumir": para o que deve aparecer só depois que a logo sair da tela (ex.: lembretes).
-  window.abertura = {depois: fn => { segurar = true; fim.then(fn); }, aoSumir: fn => { fora.then(fn); }};
+  window.abertura = {depois: fn => { segurar = true; fim.then(fn); }, aoSair: fn => { fim.then(fn); }, aoSumir: fn => { fora.then(fn); }};
   addEventListener('pageshow', e => { if (e.persisted) tela.remove(); }); // voltou pelo botão Voltar
 
   let saindo = false;

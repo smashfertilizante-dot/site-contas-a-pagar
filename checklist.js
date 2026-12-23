@@ -7,8 +7,12 @@ async function carregarChecklist() {
   const {data, error} = await sb.from('contas_pagar_checklist')
     .select('id,texto,feito,criado_em').order('criado_em').order('id');
   if (error) { falha(error); return; }
-  itensCk = data; ckCarregada = true; desenharChecklist();
+  itensCk = data; ckCarregada = true; desenharChecklist(); animarCk($('#ck-lista'), 'mov-lista');
 }
+
+// Animação do styles.css: só no item que mudou, nunca na lista inteira a cada redesenho.
+const animarCk = (el, classe) => { if (typeof mover === 'function') mover(el, classe); };
+const linhaCk = id => $$('#ck-lista li').find(li => li.dataset.id === String(id));
 
 function desenharChecklist() {
   if (!ckCarregada) { $('#ck-contador').textContent = 'Carregando…'; carregarChecklist(); return; }
@@ -29,7 +33,7 @@ $('#ck-form').onsubmit = async e => {
   const {data, error} = await sb.from('contas_pagar_checklist').insert({texto}).select('id,texto,feito,criado_em').single();
   botao.disabled = false;
   if (error) { falha(error); return; }
-  itensCk.push(data); f.reset(); f.texto.focus(); desenharChecklist();
+  itensCk.push(data); f.reset(); f.texto.focus(); desenharChecklist(); animarCk(linhaCk(data.id), 'mov-novo');
 };
 
 $('#ck-lista').addEventListener('change', async e => {
@@ -38,7 +42,7 @@ $('#ck-lista').addEventListener('change', async e => {
   const feito = e.target.checked; e.target.disabled = true;
   const {error} = await sb.from('contas_pagar_checklist').update({feito}).eq('id', item.id);
   if (error) { falha(error); e.target.checked = item.feito; e.target.disabled = false; return; }
-  item.feito = feito; desenharChecklist();
+  item.feito = feito; desenharChecklist(); if (feito) animarCk(linhaCk(item.id), 'mov-feito');
 });
 
 $('#ck-lista').addEventListener('click', e => {
@@ -63,7 +67,9 @@ $('#ck-lista').addEventListener('click', e => {
     aoSalvar(async () => {
       const {error} = await sb.from('contas_pagar_checklist').delete().eq('id', item.id);
       if (error) throw error;
-      itensCk = itensCk.filter(i => i.id !== item.id); desenharChecklist();
+      itensCk = itensCk.filter(i => i.id !== item.id);
+      animarCk(linhaCk(item.id), 'mov-tira');
+      setTimeout(desenharChecklist, 230); // o item sai antes de a lista se fechar
       return 'Item excluído.';
     }, false);
   }

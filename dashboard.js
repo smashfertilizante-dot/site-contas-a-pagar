@@ -56,9 +56,9 @@ function graficoMeses(meses) {
   return `<div class="colunas">
     <div class="eixo-y">${linhas.map(v => `<span style="bottom:${pct(v)}">${compacto(v)}</span>`).join('')}</div>
     <div class="plot">${linhas.slice(1).map(v => `<div class="gl" style="bottom:${pct(v)}"></div>`).join('')}
-      ${meses.map(m => {
+      ${meses.map((m, i) => {
         const topoS1 = !m.aberto;
-        return `<button class="col" data-mes="${m.mes}" aria-label="${mesBr(m.mes)}: pago ${brl(m.pago)}, a pagar ${brl(m.aberto)}"
+        return `<button class="col" style="--i:${i}" data-mes="${m.mes}" aria-label="${mesBr(m.mes)}: pago ${brl(m.pago)}, a pagar ${brl(m.aberto)}"
           data-dica="${esc(`${mesBr(m.mes)}\nPago: ${brl(m.pago)}\nA pagar: ${brl(m.aberto)}\nTotal: ${brl(m.pago + m.aberto)} (${m.qtd} conta${m.qtd === 1 ? '' : 's'})`)}">
           ${m.aberto ? `<span class="seg s2 topo" style="height:${pct(m.aberto)}"></span>` : ''}
           ${m.pago ? `<span class="seg s1 ${topoS1 ? 'topo' : ''}" style="height:${pct(m.pago)}"></span>` : ''}</button>`;
@@ -93,6 +93,23 @@ function agrupar(lista, chave) {
     m.set(k, g);
   }
   return [...m.values()].sort((a, b) => b.valor - a.valor);
+}
+
+// Na entrada da tela os valores contam até o total. O texto final é o mesmo que já estava escrito, com os centavos.
+function contarValores() {
+  const DURA = 800, itens = $$('#d-cards .value').map(el => ({el, fim: el.textContent, n: lerValor(el.textContent)})).filter(i => i.n > 0);
+  if (!itens.length) return;
+  const acabar = () => { for (const i of itens) i.el.textContent = i.fim; itens.length = 0; };
+  const ini = performance.now();
+  requestAnimationFrame(function passo(t) {
+    const p = (t - ini) / DURA;
+    if (p >= 1) return acabar();
+    const parte = 1 - (1 - Math.max(0, p)) ** 4;
+    for (const i of itens) i.el.textContent = brl(Math.floor(i.n * parte * 100) / 100);
+    if (itens.length) requestAnimationFrame(passo);
+  });
+  setTimeout(acabar, DURA + 80); // garante o valor certo mesmo com a aba em segundo plano
+  addEventListener('click', acabar, {once: true, capture: true});
 }
 
 function desenharDash() {

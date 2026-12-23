@@ -15,7 +15,7 @@ function abrirLembretes() {
   sessionStorage.setItem(VISTOS, '1');
   // Navegador com o styles.css antigo guardado: busca o atual.
   if (!getComputedStyle(dlgLembretes).getPropertyValue('--lb-pronto') && !$('#lb-estilo'))
-    document.head.append(Object.assign(document.createElement('link'), {id: 'lb-estilo', rel: 'stylesheet', href: 'styles.css?v=20261223f'}));
+    document.head.append(Object.assign(document.createElement('link'), {id: 'lb-estilo', rel: 'stylesheet', href: 'styles.css?v=20261223g'}));
   if (!dlgLembretes.open) {
     montarLembretes(); // antes de abrir, para o foco cair no botão Fechar
     dlgLembretes.classList.add('lb-entra');
@@ -106,6 +106,9 @@ function lembretesNaEntrada() {
     history.replaceState(null, '', location.pathname + (p.size ? '?' + p : ''));
   }
   if (!pedido && (!lembretes().length || sessionStorage.getItem(VISTOS))) return;
-  // Espera a logo da abertura sair da tela.
-  (function esperar() { if ($('#abertura')) setTimeout(esperar, 100); else abrirLembretes(); })();
+  // Espera a logo sair e a tela terminar de entrar. Se a pessoa já abriu outra janela, não aparece por cima dela (quem pediu os lembretes não espera).
+  (function esperar() {
+    if (!pedido && sessionStorage.getItem(VISTOS)) return; // já abriu pelo menu enquanto esperava
+    if ($(pedido ? '#abertura' : '#abertura, #app.entra, dialog[open]')) setTimeout(esperar, 100); else abrirLembretes();
+  })();
 }

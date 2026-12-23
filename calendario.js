@@ -31,18 +31,28 @@ function desenharCal() {
     <div>${l.map(c => itemConta(c)).join('')}</div>
     <button class="btn sm" id="cal-nova">Nova conta para este dia</button>`;
 }
+// Animação do styles.css, só na troca de mês ou de dia (recarregar os dados não repete).
+const animar = (el, classe) => { if (typeof mover === 'function') mover(el, classe); };
+const deslizarMes = antes => { if (calMes !== antes) animar($('#cal'), calMes > antes ? 'mov-prox' : 'mov-ant'); };
 $('#cal').onclick = e => {
   const b = e.target.closest('[data-dia]');
   if (!b) return;
+  const mudouDia = calDia !== b.dataset.dia, antes = calMes;
   calDia = b.dataset.dia;
   if (calDia.slice(0, 7) !== calMes) calMes = calDia.slice(0, 7);
   desenharCal();
+  deslizarMes(antes);
+  if (mudouDia) animar($('#cal-dia'), 'mov-lista');
   // No celular as contas do dia ficam abaixo do calendário: rola até elas.
   if (matchMedia('(max-width:960px)').matches) $('#cal-dia').scrollIntoView({behavior: 'smooth', block: 'start'});
 };
-$('#cal-ant').onclick = () => { calMes = mesMais(calMes, -1); desenharCal(); };
-$('#cal-prox').onclick = () => { calMes = mesMais(calMes, 1); desenharCal(); };
-$('#cal-hoje').onclick = () => { calMes = hoje().slice(0, 7); calDia = hoje(); desenharCal(); };
+$('#cal-ant').onclick = () => { const m = calMes; calMes = mesMais(calMes, -1); desenharCal(); deslizarMes(m); };
+$('#cal-prox').onclick = () => { const m = calMes; calMes = mesMais(calMes, 1); desenharCal(); deslizarMes(m); };
+$('#cal-hoje').onclick = () => {
+  const m = calMes, d = calDia;
+  calMes = hoje().slice(0, 7); calDia = hoje(); desenharCal(); deslizarMes(m);
+  if (d !== calDia) animar($('#cal-dia'), 'mov-lista');
+};
 $('#cal-dia').onclick = async e => {
   const p = e.target.closest('[data-pagar]'), ab = e.target.closest('[data-abrir]');
   if (p && !confirmouPagar(p)) return;

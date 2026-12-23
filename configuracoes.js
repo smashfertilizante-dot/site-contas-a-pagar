@@ -79,5 +79,5 @@ function prepararUsuarios() {
     if (ed) formUsuario(usuariosLista[+ed.dataset.uEditar]);
     if (ex) excluirUsuario(usuariosLista[+ex.dataset.uExcluir]);
   };
-  listarUsuarios().catch(x => { $('#u-lista').innerHTML = `<tr><td colspan="6" class="sub">${esc(x.message)}</td></tr>`; });
+  listarUsuarios().then(() => { if (typeof mover === 'function') mover($('#u-lista'), 'mov-lista'); }).catch(x => { $('#u-lista').innerHTML = `<tr><td colspan="6" class="sub">${esc(x.message)}</td></tr>`; });
 }

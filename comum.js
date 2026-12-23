@@ -66,7 +66,80 @@ function avisar(msg, erro = false) {
   el.className = 'aviso' + (erro ? ' err' : '');
   el.textContent = msg;
   $('#avisos').append(el);
-  setTimeout(() => el.remove(), erro ? 8000 : 4500);
+  setTimeout(() => {
+    if (!temMovimento()) return el.remove();
+    el.classList.add('sai');
+    setTimeout(() => el.remove(), 260);
+  }, erro ? 8000 : 4500);
+}
+// ---------------------------------------------------------------- movimento (durações e curvas ficam no styles.css)
+// Falso se o navegador ainda tem o styles.css antigo guardado: aí nada depende de animação.
+const temMovimento = () => !!getComputedStyle(document.documentElement).getPropertyValue('--mov-2').trim();
+const semMovimento = () => matchMedia('(prefers-reduced-motion:reduce)').matches || !temMovimento();
+// Toca uma animação uma única vez: põe a classe e tira depois, para um redesenho não repetir.
+function mover(el, classe, ms = 700) {
+  if (!el || semMovimento()) return;
+  clearTimeout(el.movTempo);
+  if (el.movClasse) el.classList.remove(el.movClasse); // outra que ainda tocava (ex.: mês seguinte e logo o anterior)
+  el.movClasse = classe;
+  void el.offsetWidth; // recomeça se ainda estava tocando
+  el.classList.add(classe);
+  el.movTempo = setTimeout(() => el.classList.remove(classe), ms);
+}
+// Durante a troca de página o navegador não entrega cliques ao que está na tela: guarda o clique e entrega assim que ela acaba.
+addEventListener('click', e => {
+  const raiz = document.documentElement;
+  if (e.target !== raiz || !e.isTrusted) return;
+  const troca = document.getAnimations().filter(a => a.effect?.pseudoElement?.startsWith('::view-transition'));
+  if (!troca.length) return;
+  troca.forEach(a => a.finish());
+  let vezes = 20;
+  (function entregar() {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    if (el && el !== raiz) {
+      el.closest('input,select,textarea,button,a')?.focus();
+      el.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, metaKey: e.metaKey}));
+    } else if (vezes--) requestAnimationFrame(entregar);
+  })();
+}, true);
+// Entrada da tela, uma vez por abertura da página. Se a logo ainda cobre tudo, começa quando ela sai.
+// O primeiro clique ou digitação encerra a entrada na hora: a pessoa nunca espera a animação.
+let entrou = false;
+function animarEntrada() {
+  if (entrou || semMovimento()) return;
+  entrou = true;
+  const app = $('#app');
+  let acabou = false;
+  const parar = () => { acabou = true; app.classList.remove('entra', 'longa'); removeEventListener('click', parar, true); removeEventListener('input', parar, true); };
+  const tocar = () => {
+    if (document.hidden) return;
+    // Lista muito longa: a tabela aparece direto (mover um quadro com milhares de linhas engasga).
+    app.classList.toggle('longa', $$('#app tbody tr').length > 500);
+    app.classList.add('entra');
+    addEventListener('click', parar, true);
+    addEventListener('input', parar, true);
+    // O tempo conta a partir do primeiro quadro na tela: num computador lento a entrada não se perde.
+    let contando = false;
+    const contar = () => {
+      if (contando || acabou) return;
+      contando = true;
+      if (typeof window.contarValores === 'function') window.contarValores();
+      setTimeout(parar, 1200);
+    };
+    requestAnimationFrame(() => requestAnimationFrame(contar));
+    setTimeout(contar, 3000); // aba em segundo plano não desenha quadros
+  };
+  const ab = window.abertura;
+  if (ab) (ab.aoSair || ab.aoSumir || (fn => fn()))(tocar); else tocar();
+}
+// A tela de carregamento some suave. Sem o id, quem espera ela acabar já segue em frente.
+function tirarCarregando() {
+  const el = $('#carregando');
+  if (!el) return;
+  if (semMovimento() || $('#abertura')) return el.remove();
+  el.removeAttribute('id');
+  el.className = 'carregando sai';
+  setTimeout(() => el.remove(), 260);
 }
 const falha = e => avisar(/fetch/i.test(e.message) ? 'Sem conexão com o servidor. Tente de novo.' : e.message || String(e), true);
 const ok = r => { if (r.error) throw r.error; return r.data; };
@@ -112,6 +185,7 @@ async function entrar() {
   await carregar(dados);
   $('#login').hidden = true;
   $('#app').hidden = false;
+  try { animarEntrada(); } catch (e) { console.error(e); }
   mostrarLembretes(); // sem await: nunca segura nem derruba a entrada
 }
 $('#form-login').onsubmit = async e => {
@@ -283,7 +357,7 @@ function pedirJustificativa(titulo, texto) {
       <div class="rodape"><button type="button" class="btn" data-cancelar>Cancelar</button><button class="btn danger">Confirmar exclusão</button></div></form>`;
     document.body.append(d);
     const f = d.querySelector('form'), er = d.querySelector('.erro');
-    const fim = v => { d.close(); d.remove(); resolve(v); };
+    const fim = v => { d.close(); setTimeout(() => d.remove(), 300); resolve(v); }; // o tempo da janela sumir
     f.querySelector('[data-cancelar]').onclick = () => fim(null);
     d.oncancel = e => { e.preventDefault(); fim(null); };
     f.onsubmit = e => {
@@ -652,7 +726,7 @@ function desenharPagina() {
 async function mostrarLembretes() {
   try {
     if (typeof lembretesNaEntrada !== 'function') await new Promise((certo, erro) => {
-      document.head.append(Object.assign(document.createElement('script'), {src: 'lembretes.js?v=20261223f', onload: certo, onerror: erro}));
+      document.head.append(Object.assign(document.createElement('script'), {src: 'lembretes.js?v=20261223g', onload: certo, onerror: erro}));
     });
     lembretesNaEntrada();
   } catch (e) { console.error('Lembretes indisponíveis:', e); }
@@ -685,7 +759,8 @@ $('#btn-nova').onclick = () => abrir(null);
   const acoes = $('header .acoes'); if (!acoes) return;
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'btn'; b.id = 'btn-atualizar';
-  b.textContent = '⟳ Atualizar'; b.title = 'Atualizar a página'; b.setAttribute('aria-label', 'Atualizar a página');
+  // Desenho em vez do caractere: ele obrigava o Windows a carregar uma fonte só de símbolos e travava a primeira tela.
+  b.innerHTML = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-4M12.2 1.2v3.1H9.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Atualizar'; b.title = 'Atualizar a página'; b.setAttribute('aria-label', 'Atualizar a página');
   b.onclick = () => { b.disabled = true; b.textContent = 'Atualizando…'; location.reload(); };
   acoes.prepend(b);
 })();
@@ -723,4 +798,4 @@ addEventListener('message', async e => {
 });
 
 // Entra depois que o script da página foi carregado.
-addEventListener('DOMContentLoaded', () => entrar().catch(e => { $('#login').hidden = false; falha(e); }).finally(() => $('#carregando')?.remove()));
+addEventListener('DOMContentLoaded', () => entrar().catch(e => { $('#login').hidden = false; falha(e); }).finally(tirarCarregando));

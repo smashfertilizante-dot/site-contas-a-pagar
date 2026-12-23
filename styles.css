@@ -1,3 +1,12 @@
+/* ---------- movimento: padrão único de todo o site (durações, curvas e distâncias) ----------
+   mov-1 toque (botões) · mov-2 aviso, menu e saída de janela · mov-3 entrada de tela e de janela · mov-sai saída dos lembretes
+   Com "reduzir movimento" ligado no aparelho, as distâncias zeram e tudo vira um surgir curto. */
+:root{
+  --mov-1:.14s; --mov-2:.24s; --mov-3:.42s; --mov-sai:.38s; --mov-passo:45ms;
+  --curva:cubic-bezier(.2,.9,.3,1); --curva-mola:cubic-bezier(.2,1.1,.35,1); --curva-sai:cubic-bezier(.5,-.25,.8,.5);
+  --mov-y:18px; --mov-x:34px; --mov-z:.94; --mov-toque:.97;
+}
+@media (prefers-reduced-motion:reduce){:root{--mov-1:.01s;--mov-2:.12s;--mov-3:.12s;--mov-passo:0ms;--curva:ease-out;--curva-mola:ease-out;--mov-y:0px;--mov-x:0px;--mov-z:1;--mov-toque:1}}
 :root{
   --bg:#f4f5f7; --surface:#fff; --surface-2:#f8f9fb; --hover:#f2f4f7; --border:#e4e7ec; --border-strong:#d0d5dd;
   --text:#101828; --text-2:#344054; --muted:#667085; --primary:#2563eb; --primary-hover:#1d4ed8; --primary-soft:#eef4ff;
@@ -299,7 +308,7 @@ a.m-item{display:block;text-decoration:none}
 @media (max-width:960px){
   #app{grid-template-columns:minmax(0,1fr)}
   #app > :not(#menu):not(#menu-fundo){grid-column:1}
-  #menu{position:fixed;top:0;left:0;bottom:0;width:min(280px,85vw);z-index:60;border-radius:0 12px 12px 0;transform:translateX(-105%);transition:transform .2s;overflow-y:auto;align-content:start}
+  #menu{position:fixed;top:0;left:0;bottom:0;width:min(280px,85vw);z-index:60;border-radius:0 12px 12px 0;transform:translateX(-105%);transition:transform .32s var(--curva);overflow-y:auto;align-content:start}
   #menu.aberto{transform:none;box-shadow:var(--shadow-lg)}
   #menu-fundo{position:fixed;inset:0;z-index:55;background:rgba(16,24,40,.45)}
   #menu-fechar{display:inline-block}
@@ -324,14 +333,14 @@ a.m-item{display:block;text-decoration:none}
 .temas label{display:flex;gap:6px;align-items:center;cursor:pointer}
 
 /* Animação de carregamento: folhas da marca pulsando */
-#carregando{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:10px;background:var(--bg);color:var(--muted);font-size:13px;--folha:#0b6b3a;--folha-2:#7cc242}
-:root[data-tema="escuro"] #carregando{--folha:#4fd18b;--folha-2:#b6e38a}
-@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) #carregando{--folha:#4fd18b;--folha-2:#b6e38a}}
-#carregando svg{animation:folha 1.4s ease-in-out infinite;transform-origin:50% 90%}
-#carregando .f1{fill:var(--folha)} #carregando .f2{fill:var(--folha-2);animation:folha2 1.4s ease-in-out infinite;transform-origin:34px 58px}
+:is(#carregando,.carregando){position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:10px;background:var(--bg);color:var(--muted);font-size:13px;--folha:#0b6b3a;--folha-2:#7cc242}
+:root[data-tema="escuro"] :is(#carregando,.carregando){--folha:#4fd18b;--folha-2:#b6e38a}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) :is(#carregando,.carregando){--folha:#4fd18b;--folha-2:#b6e38a}}
+:is(#carregando,.carregando) svg{animation:folha 1.4s ease-in-out infinite;transform-origin:50% 90%}
+:is(#carregando,.carregando) .f1{fill:var(--folha)} :is(#carregando,.carregando) .f2{fill:var(--folha-2);animation:folha2 1.4s ease-in-out infinite;transform-origin:34px 58px}
 @keyframes folha{0%,100%{transform:scale(.9) rotate(-6deg);opacity:.75}50%{transform:scale(1.05) rotate(6deg);opacity:1}}
 @keyframes folha2{0%,100%{transform:rotate(0)}50%{transform:rotate(-10deg)}}
-@media (prefers-reduced-motion:reduce){#carregando svg,#carregando .f2{animation:none}}
+@media (prefers-reduced-motion:reduce){:is(#carregando,.carregando) svg,:is(#carregando,.carregando) .f2{animation:none}}
 
 /* Configurações: usuários */
 .usuarios{padding:20px;display:grid;gap:12px}
@@ -425,13 +434,13 @@ a.m-item{display:block;text-decoration:none}
 @media (max-height:480px){.lb{overflow-y:auto}.lb-corpo{flex:none;overflow:visible}}
 
 /* Entrada: a janela sobe, o sino balança e os cartões chegam em sequência */
-.lb-entra[open]{animation:lb-janela .42s cubic-bezier(.2,1.1,.35,1) backwards}
+.lb-entra[open]{animation:lb-janela var(--mov-3) var(--curva-mola) backwards}
 .lb-entra[open]::backdrop{animation:lb-fundo .3s ease-out backwards}
 .lb-entra .lb-sino{animation:lb-salta .45s .16s cubic-bezier(.2,1.5,.4,1) backwards}
 .lb-entra .lb-sino svg{animation:lb-sino .8s .5s ease-in-out}
-.lb-entra .lb-total{animation:lb-sobe .4s .2s cubic-bezier(.2,.9,.3,1) backwards}
-.lb-entra .lb-folha{animation:lb-folha .8s .1s cubic-bezier(.2,.9,.3,1) backwards}
-.lb-entra :is(.lb-cartao,.lb-grupo h3,.lb-ver){animation:lb-sobe .38s calc(200ms + min(var(--i),9)*50ms) cubic-bezier(.2,.9,.3,1) backwards}
+.lb-entra .lb-total{animation:lb-sobe .4s .2s var(--curva) backwards}
+.lb-entra .lb-folha{animation:lb-folha .8s .1s var(--curva) backwards}
+.lb-entra :is(.lb-cartao,.lb-grupo h3,.lb-ver){animation:lb-sobe .38s calc(200ms + min(var(--i),9)*50ms) var(--curva) backwards}
 .lb-entra .lb-vazio{animation:lb-sobe .4s .3s backwards}
 @keyframes lb-janela{from{opacity:0;transform:translateY(46px) scale(.92)}}
 @keyframes lb-fundo{from{opacity:0}}
@@ -440,7 +449,7 @@ a.m-item{display:block;text-decoration:none}
 @keyframes lb-folha{from{opacity:0;transform:rotate(-35deg) scale(.6)}}
 @keyframes lb-sino{20%{transform:rotate(16deg)}40%{transform:rotate(-13deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
 /* Saída: vale para X, Esc, clique fora e botões. A janela some por cima da página, que já aceita cliques. */
-.lb{transition:opacity .24s .14s ease-in,transform .38s cubic-bezier(.5,-.25,.8,.5),display .38s allow-discrete,overlay .38s allow-discrete}
+.lb{transition:opacity .24s .14s ease-in,transform var(--mov-sai) var(--curva-sai),display var(--mov-sai) allow-discrete,overlay var(--mov-sai) allow-discrete}
 .lb::backdrop{transition:opacity .38s ease-in,display .38s allow-discrete,overlay .38s allow-discrete}
 .lb:not([open]){opacity:0;transform:translateY(60px) scale(.88);pointer-events:none}
 .lb:not([open])::backdrop{opacity:0;pointer-events:none}
@@ -462,3 +471,113 @@ a.m-item{display:block;text-decoration:none}
 #m-lembretes:has(.badge) .badge{background:#f7941d;color:#2b1600;font-weight:700}
 #m-lembretes:has(.badge)::before{animation:lb-sino .9s .6s ease-in-out}
 @media (prefers-reduced-motion:reduce){#m-lembretes::before{animation:none!important}}
+
+/* ---------- movimento: uso ---------- */
+@keyframes mov-surge{from{opacity:0}}
+@keyframes mov-sobe{from{opacity:0;transform:translateY(var(--mov-y))}}
+@keyframes mov-desce{from{opacity:0;transform:translateY(calc(var(--mov-y)*-.5))}}
+@keyframes mov-direita{from{opacity:0;transform:translateX(var(--mov-x))}}
+@keyframes mov-esquerda{from{opacity:0;transform:translateX(calc(var(--mov-x)*-1))}}
+@keyframes mov-janela{from{opacity:0;transform:translateY(calc(var(--mov-y)*1.6)) scale(var(--mov-z))}}
+@keyframes mov-coluna{from{transform:scaleY(0)}}
+@keyframes mov-barra{from{transform:scaleX(0)}}
+@keyframes mov-dia{from{opacity:0;transform:scale(var(--mov-z))}}
+@keyframes mov-novo{from{opacity:0;transform:translateY(calc(var(--mov-y)*-1));background:color-mix(in srgb,#8cc63f 35%,var(--surface))}60%{background:color-mix(in srgb,#8cc63f 25%,var(--surface))}}
+@keyframes mov-tira{to{opacity:0;transform:translateX(var(--mov-x))}}
+@keyframes mov-risca{from{text-decoration-color:transparent;color:var(--text)}}
+@keyframes mov-pulsa{50%{opacity:.85}}
+
+/* Toque: botões, menu, filtros, linhas e barras respondem com a mesma suavidade */
+.btn,.m-item,.input,.card,.dia,.hb,.col,.pill,#lista tbody tr,.ck-lista li{transition:background-color var(--mov-1),border-color var(--mov-1),color var(--mov-1),box-shadow var(--mov-1),opacity var(--mov-1),transform var(--mov-1)}
+.btn:active:not(:disabled),.m-item:active,button.card:active,.dia:active{transform:scale(var(--mov-toque))}
+.input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  #d-cards .card:hover:not(:active){transform:translateY(-3px);box-shadow:0 8px 18px -8px rgba(16,24,40,.28)}
+}
+
+/* Entrada da tela: só na abertura da página (classe .entra, comum.js). Filtro, recarga e redesenho não repetem. */
+.entra :is(.card,.quadro,.hb,.campo,tbody>tr,.item-dia,.ck-lista>li):nth-child(1),.mov-lista>:nth-child(1),#menu.aberto>:nth-child(1){--i:1}
+.entra :is(.card,.quadro,.hb,.campo,tbody>tr,.item-dia,.ck-lista>li):nth-child(2),.mov-lista>:nth-child(2),#menu.aberto>:nth-child(2){--i:2}
+.entra :is(.card,.quadro,.hb,.campo,tbody>tr,.item-dia,.ck-lista>li):nth-child(3),.mov-lista>:nth-child(3),#menu.aberto>:nth-child(3){--i:3}
+.entra :is(.card,.quadro,.hb,.campo,tbody>tr,.item-dia,.ck-lista>li):nth-child(4),.mov-lista>:nth-child(4),#menu.aberto>:nth-child(4){--i:4}
+.entra :is(.card,.quadro,.hb,.campo,tbody>tr,.item-dia,.ck-lista>li):nth-child(5),.mov-lista>:nth-child(5),#menu.aberto>:nth-child(5){--i:5}
+.entra :is(.card,.quadro,.hb,.campo,tbody>tr,.item-dia,.ck-lista>li):nth-child(6),.mov-lista>:nth-child(6),#menu.aberto>:nth-child(6){--i:6}
+.entra :is(.card,.quadro,.hb,.campo,tbody>tr,.item-dia,.ck-lista>li):nth-child(7),.mov-lista>:nth-child(7),#menu.aberto>:nth-child(7){--i:7}
+.entra :is(.card,.quadro,.hb,.campo,tbody>tr,.item-dia,.ck-lista>li):nth-child(8),.mov-lista>:nth-child(8),#menu.aberto>:nth-child(8){--i:8}
+.entra :is(.card,.quadro,.hb,.campo,tbody>tr,.item-dia,.ck-lista>li):nth-child(9),.mov-lista>:nth-child(9),#menu.aberto>:nth-child(9){--i:9}
+.entra :is(.card,.quadro,.hb,.campo,tbody>tr,.item-dia,.ck-lista>li):nth-child(10),.mov-lista>:nth-child(10),#menu.aberto>:nth-child(10){--i:10}
+.entra :is(.card,.quadro,.hb,.campo,tbody>tr,.item-dia,.ck-lista>li):nth-child(11),.mov-lista>:nth-child(11),#menu.aberto>:nth-child(11){--i:11}
+.entra :is(.card,.quadro,.hb,.campo,tbody>tr,.item-dia,.ck-lista>li):nth-child(12),.mov-lista>:nth-child(12),#menu.aberto>:nth-child(12){--i:12}
+.entra :is(.card,.quadro,.hb,.campo,tbody>tr,.item-dia,.ck-lista>li):nth-child(13),.mov-lista>:nth-child(13),#menu.aberto>:nth-child(13){--i:13}
+.entra :is(.card,.quadro,.hb,.campo,tbody>tr,.item-dia,.ck-lista>li):nth-child(14),.mov-lista>:nth-child(14),#menu.aberto>:nth-child(14){--i:14}
+.entra .dia{--i:1}.entra .dia:nth-child(n+15){--i:2}.entra .dia:nth-child(n+22){--i:3}.entra .dia:nth-child(n+29){--i:4}.entra .dia:nth-child(n+36){--i:5}.entra .dia:nth-child(n+43){--i:6}
+#app.entra>#menu>*{animation:mov-surge var(--mov-2) backwards}
+.entra>header>*{animation:mov-desce var(--mov-3) var(--curva) backwards}
+.entra .saudacao h2{animation:mov-esquerda .55s var(--curva) backwards}
+.entra .saudacao time{animation:mov-surge .55s .2s backwards}
+.entra .card{animation:mov-sobe var(--mov-3) calc(60ms + var(--i,1)*60ms) var(--curva-mola) backwards}
+.entra .painel{animation:mov-sobe var(--mov-3) 60ms var(--curva) backwards}
+.entra>.painel~.painel{animation-delay:130ms}.entra>.painel~.painel~.painel{animation-delay:200ms}
+.entra.longa .painel,.entra.longa .painel tbody>tr:nth-child(n){animation:none!important}
+.entra .quadro{animation:mov-sobe var(--mov-3) calc(140ms + var(--i,1)*60ms) var(--curva) backwards}
+.entra .col{transform-origin:50% 100%;animation:mov-coluna .5s calc(260ms + min(var(--i,0),12)*30ms) var(--curva) backwards}
+.entra .barra{transform-origin:0 50%;animation:mov-barra .5s calc(300ms + var(--i,1)*30ms) var(--curva) backwards}
+.entra .campo{animation:mov-sobe var(--mov-3) calc(100ms + var(--i,1)*35ms) var(--curva) backwards}
+.entra .dia{animation:mov-dia var(--mov-3) calc(100ms + var(--i)*55ms) var(--curva) backwards}
+/* Listas: só as 14 primeiras linhas se movem; com milhares de contas o custo é o mesmo */
+:is(.entra :is(tbody,.ck-lista,#cal-dia>div),.mov-lista)>:nth-child(-n+14):is(tr,li,.item-dia){animation:mov-sobe var(--mov-3) calc(140ms + var(--i,1)*30ms) var(--curva) backwards}
+#cal-dia.mov-lista>div{animation:mov-direita var(--mov-3) var(--curva) backwards}
+
+/* Trocas dentro da tela */
+.mov-prox{animation:mov-direita var(--mov-3) var(--curva)}
+.mov-ant{animation:mov-esquerda var(--mov-3) var(--curva)}
+.ck-lista .mov-novo{animation:mov-novo .6s var(--curva)}
+.ck-lista .mov-tira{animation:mov-tira var(--mov-2) ease-in forwards}
+.ck-lista .mov-feito .ck-texto{animation:mov-risca .45s ease-out}
+/* Aparecem quando precisam (de escondido para visível), uma vez só */
+.bulk,.aviso-lixeira,.erro,#limpar-filtros{animation:mov-desce var(--mov-2) var(--curva)}
+.secundarias.aberto,details[open]>table{animation:mov-surge var(--mov-2)}
+#dica{animation:mov-surge var(--mov-1)}
+#login form{animation:mov-sobe var(--mov-3) var(--curva)}
+
+/* Janelas: entram subindo; ao fechar (X, Esc, Cancelar, Salvar) somem por cima da página, que já aceita cliques */
+dialog{position:fixed;inset:0;margin:auto}
+dialog:not(.lb)[open]{animation:mov-janela var(--mov-3) var(--curva-mola)}
+dialog:not(.lb)[open]::backdrop{animation:mov-surge .24s ease-out}
+dialog:not(.lb){transition:opacity var(--mov-2) ease-in,transform var(--mov-2) ease-in,display var(--mov-2) allow-discrete,overlay var(--mov-2) allow-discrete}
+dialog:not(.lb)::backdrop{transition:opacity .24s ease-in,display .24s allow-discrete,overlay .24s allow-discrete}
+dialog:not(.lb):not([open]){opacity:0;transform:translateY(calc(var(--mov-y)*1.4)) scale(var(--mov-z));pointer-events:none}
+dialog:not(.lb):not([open])::backdrop{opacity:0;pointer-events:none}
+
+/* Avisos */
+.aviso{animation:mov-sobe var(--mov-3) var(--curva-mola)}
+.aviso.sai{opacity:0;transform:translateY(calc(var(--mov-y)*.6));transition:opacity var(--mov-2) ease-in,transform var(--mov-2) ease-in}
+
+/* Menu gaveta (celular) */
+@media (max-width:960px){
+  #menu.aberto>*{animation:mov-esquerda var(--mov-3) calc(40ms + var(--i,1)*22ms) var(--curva) backwards}
+  #menu-fundo{animation:mov-surge var(--mov-2);transition:opacity var(--mov-2) ease-in,display var(--mov-2) allow-discrete}
+  #menu-fundo[hidden]{opacity:0;pointer-events:none}
+}
+
+#btn-atualizar svg{vertical-align:-1.5px;margin-right:2px;transition:transform var(--mov-3) var(--curva)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){#btn-atualizar:hover svg{transform:rotate(180deg)}}
+
+/* Carregamento: as folhas só aparecem se demorar um pouco, e a tela some suave */
+#carregando>*{animation:mov-surge var(--mov-2) .15s backwards}
+#carregando>svg{animation:folha 1.4s ease-in-out infinite,mov-surge var(--mov-2) .15s backwards}
+.carregando.sai{opacity:0;pointer-events:none;transition:opacity var(--mov-2) ease-out}
+@starting-style{.carregando.sai{opacity:1}}
+#btn-importar:disabled{animation:mov-pulsa 1.2s ease-in-out infinite}
+
+/* Troca de página: a tela atual some e a nova surge. A regra que liga isso fica no head de cada página (aqui seria lida tarde demais) */
+::view-transition{pointer-events:none}
+::view-transition-old(root){animation-duration:.14s}
+::view-transition-new(root){animation-duration:.24s}
+
+@media (prefers-reduced-motion:reduce){
+  #carregando>svg,#btn-importar:disabled{animation:none}
+  dialog:not(.lb)[open]::backdrop,dialog:not(.lb)::backdrop{animation-duration:.12s;transition-duration:.12s}
+}
+/* Impressão e PDF: nada em movimento */
+@media print{*,*::before,*::after{animation:none!important;transition:none!important}}
