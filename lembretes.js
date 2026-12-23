@@ -58,5 +58,6 @@ function lembretesNaEntrada() {
     history.replaceState(null, '', location.pathname + (p.size ? '?' + p : ''));
   }
   if (!pedido && (!lembretes().length || sessionStorage.getItem(VISTOS))) return;
-  if (window.abertura) window.abertura.aoSumir(abrirLembretes); else abrirLembretes();
+  // Espera a logo da abertura sair da tela.
+  (function esperar() { if ($('#abertura')) setTimeout(esperar, 100); else abrirLembretes(); })();
 }

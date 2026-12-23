@@ -112,7 +112,7 @@ async function entrar() {
   await carregar(dados);
   $('#login').hidden = true;
   $('#app').hidden = false;
-  lembretesNaEntrada();
+  mostrarLembretes(); // sem await: nunca segura nem derruba a entrada
 }
 $('#form-login').onsubmit = async e => {
   e.preventDefault();
@@ -644,7 +644,18 @@ const PAGINA = document.body.dataset.pagina;
 let preparada = false;
 function desenharPagina() {
   if (!preparada && typeof prepararPagina === 'function') { preparada = true; prepararPagina(); }
-  for (const f of ['desenhar', 'desenharDash', 'desenharCal', 'desenharLembretes', 'desenharRelatorio', 'desenharConfig', 'desenharChecklist']) if (typeof window[f] === 'function') window[f]();
+  for (const f of ['desenhar', 'desenharDash', 'desenharCal', 'desenharRelatorio', 'desenharConfig', 'desenharChecklist']) if (typeof window[f] === 'function') window[f]();
+  try { if (typeof lembretesNaEntrada === 'function') desenharLembretes(); } catch (e) { console.error(e); }
+}
+// Os lembretes são um extra: se falharem, o site abre do mesmo jeito.
+// Logo depois de uma publicação o navegador pode misturar arquivos antigos e novos (cache); se o lembretes.js atual não veio com a página, busca aqui.
+async function mostrarLembretes() {
+  try {
+    if (typeof lembretesNaEntrada !== 'function') await new Promise((certo, erro) => {
+      document.head.append(Object.assign(document.createElement('script'), {src: 'lembretes.js?v=20261223d', onload: certo, onerror: erro}));
+    });
+    lembretesNaEntrada();
+  } catch (e) { console.error('Lembretes indisponíveis:', e); }
 }
 // Permissões por tela: esconde do menu as telas não liberadas e sai de uma tela proibida.
 const podeTela = m => m === 'config' || m === 'checklist' || !Array.isArray(acesso?.telas) || acesso.telas.includes(m);
