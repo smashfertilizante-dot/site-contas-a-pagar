@@ -5,6 +5,41 @@ $('#d-de').value = mesMais(hojeMes, -5);
 $('#d-ate').value = mesMais(hojeMes, 2);
 $('#d-de').oninput = $('#d-ate').oninput = () => desenharDash();
 
+// ---------------------------------------------------------------- saudação
+// "Bom dia, Nome" e a hora, pelo relógio do aparelho. Fica à parte: se falhar, o Dashboard continua.
+const saudacao = document.createElement('section');
+saudacao.className = 'saudacao';
+saudacao.hidden = true;
+saudacao.innerHTML = '<h2></h2><time></time>';
+$('#view-dash').prepend(saudacao);
+let nomeSaudacao = null, relogio = 0;
+// Nome do cadastro; sem ele, o login. Nunca o e-mail inteiro: só a parte antes do @.
+async function buscarNome() {
+  let meta;
+  try { meta = (await sb.auth.getSession()).data.session?.user.user_metadata?.nome; } catch (e) { console.error(e); }
+  const nome = [acesso?.nome, meta, usuario].map(n => String(n || '').split('@')[0].trim()).find(Boolean) || '';
+  return nome.replace(/^./, c => c.toUpperCase());
+}
+function mostrarHora() {
+  const d = new Date(), h = d.getHours();
+  const texto = (h >= 5 && h < 12 ? 'Bom dia' : h >= 12 && h < 18 ? 'Boa tarde' : 'Boa noite') + (nomeSaudacao ? `, ${nomeSaudacao}` : '');
+  const hora = `${String(h).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const [t, r] = saudacao.children;
+  if (t.textContent !== texto) t.textContent = texto;
+  if (r.textContent !== hora) r.textContent = r.dateTime = hora;
+  saudacao.hidden = false;
+  clearTimeout(relogio);
+  relogio = setTimeout(mostrarHora, 60000 - Date.now() % 60000 + 20); // na virada do minuto
+}
+async function saudar() {
+  if (nomeSaudacao !== null) return;
+  nomeSaudacao = '';
+  nomeSaudacao = await buscarNome();
+  mostrarHora();
+}
+// Ao voltar para a aba ou acordar o aparelho, acerta a hora na mesma hora.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !saudacao.hidden) mostrarHora(); });
+
 // Escala "redonda" para o eixo: 4 a 5 linhas.
 function escala(max) {
   const bruto = max / 4, pot = 10 ** Math.floor(Math.log10(bruto || 1));
@@ -61,6 +96,7 @@ function agrupar(lista, chave) {
 }
 
 function desenharDash() {
+  saudar().catch(console.error);
   let de = $('#d-de').value || mesMais(hojeMes, -5), ate = $('#d-ate').value || mesMais(hojeMes, 2);
   if (de > ate) [de, ate] = [ate, de];
   const ini = de + '-01', fim = fimDoMes(ate);
