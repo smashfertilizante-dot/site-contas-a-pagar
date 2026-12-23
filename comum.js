@@ -647,11 +647,13 @@ function desenharPagina() {
 // Os lembretes abrem sozinhos uma vez por sessão do navegador (antes: a cada vez que o site abria).
 // Permissões por tela: esconde do menu as telas não liberadas e sai de uma tela proibida.
 const podeTela = m => m === 'config' || m === 'checklist' || !Array.isArray(acesso?.telas) || acesso.telas.includes(m);
+// Se a abertura com a logo ainda está tocando (abertura.js), a troca automática de tela espera ela acabar.
+const trocarTela = ir => window.abertura ? window.abertura.depois(ir) : ir();
 function aplicarPermissoes() {
   $$('#menu [data-m]').forEach(a => { a.hidden = !podeTela(a.dataset.m); });
   if (podeTela(PAGINA)) return true;
   const primeira = $$('#menu [data-m]').find(a => !a.hidden);
-  location.replace(primeira ? primeira.getAttribute('href') : 'configuracoes.html');
+  trocarTela(() => location.replace(primeira ? primeira.getAttribute('href') : 'configuracoes.html'));
   return false;
 }
 function lembretesAutomaticos() {
@@ -659,7 +661,7 @@ function lembretesAutomaticos() {
   if (PAGINA === 'lembretes') { sessionStorage.setItem('lembretes-vistos', '1'); return; }
   if (!lembretes().length || sessionStorage.getItem('lembretes-vistos')) return;
   sessionStorage.setItem('lembretes-vistos', '1');
-  location.href = 'lembretes.html';
+  trocarTela(() => { location.href = 'lembretes.html'; });
 }
 const params = new URLSearchParams(location.search);
 $('#btn-nova').onclick = () => abrir(null);
