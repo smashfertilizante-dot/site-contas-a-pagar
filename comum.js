@@ -305,7 +305,7 @@ async function gravarAnexos(conta, mudar) {
   const [atual] = ok(await sb.from('contas_pagar').select('anexos').eq('id', conta.id));
   if (!atual) throw new Error('A conta não foi encontrada. Atualize a página.');
   const lista = mudar(atual.anexos || []);
-  ok(await sb.from('contas_pagar').update({anexos: lista}).eq('id', conta.id).select('id'));
+  if (!ok(await sb.from('contas_pagar').update({anexos: lista}).eq('id', conta.id).select('id')).length) throw new Error(SEM_PERMISSAO);
   conta.anexos = lista;
 }
 async function enviarAnexo(conta, arquivo, tipo) {
@@ -339,9 +339,20 @@ async function enviarDanfes(mapa, progresso) {
 }
 
 // Atualiza várias contas com o mesmo conteúdo (em lotes, para a URL não ficar grande demais).
+const SEM_PERMISSAO = 'Nada foi alterado: seu usuário não tem permissão ou a conta mudou. Atualize a página.';
 async function atualizar(ids, patch) {
   let n = 0;
   for (let i = 0; i < ids.length; i += 80) n += ok(await sb.from('contas_pagar').update(patch).in('id', ids.slice(i, i + 80)).select('id')).length;
+  if (ids.length && !n) throw new Error(SEM_PERMISSAO);
+  return n;
+}
+// Apaga de vez pela função do banco, que guarda o motivo no histórico. Só vale para contas sem nota que estão na lixeira.
+async function apagarDeVez(lista, motivo) {
+  let n = 0;
+  for (let i = 0; i < lista.length; i += 80) n += ok(await sb.rpc('contas_pagar_apagar', {ids: lista.slice(i, i + 80).map(c => c.id), motivo}));
+  if (!n) throw new Error(SEM_PERMISSAO);
+  // Os arquivos saem depois da conta: se algo falhar antes, nenhum anexo se perde.
+  if (n === lista.length) try { await apagarArquivosDe(lista); } catch (e) { console.error('Anexos não apagados:', e); }
   return n;
 }
 
@@ -375,6 +386,7 @@ async function excluirComMotivo(lista, motivo) {
   const marca = `[Excluída em ${dataBr(hoje())} por ${usuario}: ${motivo}]`;
   let n = 0;
   for (const c of lista) n += ok(await sb.from('contas_pagar').update({ativo: false, observacoes: c.observacoes ? `${c.observacoes}\n${marca}` : marca}).eq('id', c.id).select('id')).length;
+  if (lista.length && !n) throw new Error(SEM_PERMISSAO);
   return n;
 }
 
@@ -394,9 +406,11 @@ function aoSalvar(salvar, recarregaDepois = true) {
 
 // c = conta existente; modelo = dados para uma conta nova (duplicar).
 function abrir(c, modelo = null) {
+  if (!c && !podeFazer('lancar')) return avisar('Seu usuário só pode consultar as contas.', true);
   const v = c || modelo || {};
   const nota = c?.origem === 'nota';
   const naLixeira = c && !c.ativo;
+  const soLer = c && !(podeFazer('lancar') && (!naLixeira || podeFazer('lixeira'))); // o banco também recusa
   const campo = (rotulo, nome, valor, extra = '', cls = '') =>
     `<label class="campo ${cls}">${rotulo}<input class="input" name="${nome}" value="${esc(valor)}" ${extra}></label>`;
   const info = (rotulo, valor, cls = '') => valor ? `<div class="${cls}"><dt>${rotulo}</dt><dd>${esc(valor)}</dd></div>` : '';
@@ -427,7 +441,7 @@ function abrir(c, modelo = null) {
       <div class="campo largo">Tags<div class="tag-editor" id="d-tags"></div></div>
       <div class="campo largo">Anexos (boleto, comprovante…)
         <div id="d-anexos"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-weight:400">
+        <div style="display:${soLer ? 'none' : 'flex'};gap:8px;flex-wrap:wrap;align-items:center;font-weight:400">
           <button type="button" class="btn sm" data-anexar="boleto">+ Boleto</button>
           <button type="button" class="btn sm" data-anexar="comprovante">+ Comprovante</button>
           <button type="button" class="btn sm" data-anexar="outro">+ Outro arquivo</button>
@@ -439,12 +453,12 @@ function abrir(c, modelo = null) {
     </div>
     <div class="rodape">
       <span class="esq">${!c ? '' : naLixeira
-        ? `<button type="button" class="btn primary" id="d-restaurar">Restaurar</button>${nota ? '' : '<button type="button" class="btn danger" id="d-apagar">Apagar de vez</button>'}`
-        : `<button type="button" class="btn danger" id="d-excluir">Excluir</button><button type="button" class="btn" id="d-duplicar" title="Cria uma conta nova igual, com vencimento um mês depois">Duplicar</button>`}${
+        ? !podeFazer('lixeira') ? '' : `<button type="button" class="btn primary" id="d-restaurar">Restaurar</button>${nota ? '' : '<button type="button" class="btn danger" id="d-apagar">Apagar de vez</button>'}`
+        : soLer ? '' : `<button type="button" class="btn danger" id="d-excluir">Excluir</button><button type="button" class="btn" id="d-duplicar" title="Cria uma conta nova igual, com vencimento um mês depois">Duplicar</button>`}${
         c && temDanfe(c) ? `<button type="button" class="btn" data-danfe="${esc(c.nota_chave)}">Ver DANFE</button>` : ''}</span>
-      <button type="button" class="btn" data-fechar>Cancelar</button>
-      ${c && !naLixeira ? `<button type="button" class="btn" id="d-pago">${c.pago_em ? 'Desfazer pagamento' : 'Pago hoje'}</button>` : ''}
-      <button class="btn primary">${c ? 'Salvar' : 'Lançar conta'}</button>
+      <button type="button" class="btn" data-fechar>${soLer ? 'Fechar' : 'Cancelar'}</button>
+      ${c && !naLixeira && !soLer ? `<button type="button" class="btn" id="d-pago">${c.pago_em ? 'Desfazer pagamento' : 'Pago hoje'}</button>` : ''}
+      ${soLer ? '' : `<button class="btn primary">${c ? 'Salvar' : 'Lançar conta'}</button>`}
     </div></form>`;
 
   const editor = $('#d-tags');
@@ -467,7 +481,7 @@ function abrir(c, modelo = null) {
   // Boleto: linha digitável e parcelas (cada parcela vira uma conta, com lembrete e calendário próprios).
   const form = dlg.querySelector('form');
   const irmas = c && c.total_parcelas > 1 ? parcelasDe(c) : [];
-  const podeDividir = !naLixeira && !c?.pago_em && (!c || c.total_parcelas === 1);
+  const podeDividir = !soLer && !naLixeira && !c?.pago_em && (!c || c.total_parcelas === 1);
   let divisao = null; // [{vencimento, valor, boleto}] enquanto estiver dividindo
   const valorTotal = () => lerValor(form.valor.value || '') || 0;
   function gerarParcelas(n, primeiro, intervalo) {
@@ -557,7 +571,7 @@ function abrir(c, modelo = null) {
       <span class="tag">${rotulo}</span><div class="info"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;color:var(--text)">${esc(nome)}</div><div class="sub">${extra}</div></div>${acoes}</div>`;
     $('#d-anexos').innerHTML = (c?.anexos || []).map(a => linha(TIPOS_ANEXO[a.tipo] || 'Outro', a.nome,
         `${tamanho(a.tamanho || 0)} · ${new Date(a.enviado_em).toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'})}`,
-        `<button type="button" class="btn sm" data-anexo-abrir="${esc(a.caminho)}">Abrir</button><button type="button" class="btn sm ghost danger" data-anexo-apagar="${esc(a.caminho)}" aria-label="Apagar anexo">×</button>`)).join('')
+        `<button type="button" class="btn sm" data-anexo-abrir="${esc(a.caminho)}">Abrir</button>${soLer ? '' : `<button type="button" class="btn sm ghost danger" data-anexo-apagar="${esc(a.caminho)}" aria-label="Apagar anexo">×</button>`}`)).join('')
       + pendentes.map((p, i) => linha(TIPOS_ANEXO[p.tipo], p.arquivo.name, 'será enviado ao lançar a conta',
         `<button type="button" class="btn sm ghost danger" data-pendente="${i}" aria-label="Tirar">×</button>`)).join('')
       || '<div class="sub" style="font-weight:400">Nenhum anexo.</div>';
@@ -588,7 +602,15 @@ function abrir(c, modelo = null) {
     }
   };
 
+  if (soLer) {
+    form.querySelectorAll('input,select,textarea').forEach(x => { x.disabled = true; });
+    editor.onclick = null;
+    editor.querySelectorAll('button').forEach(b => b.remove());
+    editor.querySelector('input').placeholder = tags.length ? '' : 'Sem tags';
+    form.querySelector('h2').insertAdjacentHTML('afterend', '<div class="sub">Somente consulta: seu usuário não pode alterar esta conta.</div>');
+  }
   aoSalvar(async f => {
+    if (soLer) throw new Error(SEM_PERMISSAO);
     const pendente = editor.querySelector('input').value;
     if (limparTag(pendente)) addTag(pendente);
     const d = {};
@@ -643,7 +665,7 @@ function abrir(c, modelo = null) {
     return `Conta dividida em ${n} parcelas.`;
   }
   const acao = (id, fn) => { if ($(id)) $(id).onclick = async () => { try { const msg = await fn(); if (msg) { dlg.close(); avisar(msg); recarregar(); } } catch (x) { falha(x); } }; };
-  if (c && !naLixeira) $('#d-pago').onclick = () => {
+  if ($('#d-pago')) $('#d-pago').onclick = () => {
     const f = dlg.querySelector('form');
     f.pago_em.value = c.pago_em ? '' : hoje();
     f.requestSubmit();
@@ -655,9 +677,9 @@ function abrir(c, modelo = null) {
   });
   acao('#d-restaurar', async () => (await atualizar([c.id], {ativo: true})) && 'Conta restaurada.');
   acao('#d-apagar', async () => {
-    if (!await pedirJustificativa('Apagar de vez', `Apagar de vez a conta de ${c.fornecedor} (${brl(c.valor)})${c.anexos.length ? ` e os ${c.anexos.length} anexo(s)` : ''}. Não dá para desfazer.`)) return;
-    await apagarArquivosDe([c]);
-    ok(await sb.from('contas_pagar').delete().eq('id', c.id));
+    const m = await pedirJustificativa('Apagar de vez', `Apagar de vez a conta de ${c.fornecedor} (${brl(c.valor)})${c.anexos.length ? ` e os ${c.anexos.length} anexo(s)` : ''}. Não dá para desfazer.`);
+    if (!m) return;
+    await apagarDeVez([c], m);
     return 'Conta apagada.';
   });
   if ($('#d-duplicar')) $('#d-duplicar').onclick = () => abrir(null, {
@@ -686,7 +708,7 @@ function itemConta(c, comPagar = true) {
     <div class="info"><div class="strong nome-2l">${esc(c.fornecedor)}</div>
       <div class="sub">${esc(docConta(c))}${c.forma_pagamento ? ' · ' + esc(c.forma_pagamento) : ''}${c.pago_em ? ` · paga em ${dataBr(c.pago_em)}` : ''}${
         temDanfe(c) ? ` · <button type="button" class="btn sm ghost" data-danfe="${esc(c.nota_chave)}" style="padding:0 4px">DANFE</button>` : ''}</div></div>
-    <div class="num"><div class="strong">${brl(c.valor)}</div>${c.pago_em || !comPagar ? `<span class="pill" style="--c:${cor}">${nome}</span>`
+    <div class="num"><div class="strong">${brl(c.valor)}</div>${c.pago_em || !comPagar || !podeFazer('lancar') ? `<span class="pill" style="--c:${cor}">${nome}</span>`
       : `<button type="button" class="btn sm b-pagar" data-pagar="${c.id}" title="Marca como paga com a data de hoje">Pagar</button>`}</div></div>`;
 }
 // "Pagar" rápido pede um segundo toque, para não registrar pagamento sem querer (no celular é fácil tocar rolando a tela).
@@ -735,7 +757,10 @@ async function mostrarLembretes() {
 const podeTela = m => m === 'config' || m === 'checklist' || !Array.isArray(acesso?.telas) || acesso.telas.includes(m);
 // Se a abertura com a logo ainda está tocando (abertura.js), a troca automática de tela espera ela acabar.
 const trocarTela = ir => window.abertura ? window.abertura.depois(ir) : ir();
+// O que a pessoa pode fazer além de consultar. É só para a tela: quem garante é o banco (função contas_pagar_pode).
+const podeFazer = a => acesso?.papel === 'admin' || !Array.isArray(acesso?.telas) || acesso.telas.includes({lancar: 'contas', lixeira: 'lixeira', importar: 'importar'}[a]);
 function aplicarPermissoes() {
+  $('#btn-nova').hidden = !podeFazer('lancar');
   $$('#menu [data-m]').forEach(a => { a.hidden = !podeTela(a.dataset.m); });
   if (podeTela(PAGINA)) return true;
   const primeira = $$('#menu [data-m]').find(a => !a.hidden && a.dataset.m !== 'lembretes'); // Lembretes é janela, não tela

@@ -47,13 +47,13 @@ function desenhar() {
           c.total_parcelas > 1 ? `<div class="sub">Parcela ${c.parcela} de ${c.total_parcelas}</div>` : ''}</td>
         <td class="c-forma">${esc(c.forma_pagamento) || '—'}</td>
         <td class="c-valor num strong">${brl(c.valor)}</td>
-        <td class="c-acao num"><button class="btn sm" data-abrir="${c.id}">${lixeira ? 'Ver' : c.pago_em ? 'Ver' : 'Pagar'}</button></td></tr>`;
+        <td class="c-acao num"><button class="btn sm" data-abrir="${c.id}">${lixeira || c.pago_em || !podeFazer('lancar') ? 'Ver' : 'Pagar'}</button></td></tr>`;
     }).join('')}</tbody></table>`;
   const sl = l.filter(c => sel.has(c.id));
   $('#bulk').hidden = !sl.length;
   $('#bulk-info').textContent = `${sl.length} selecionada${sl.length === 1 ? '' : 's'} · ${brl(soma(sl))}`;
-  $$('#bulk [data-ativas]').forEach(e => e.hidden = lixeira);
-  $$('#bulk [data-lixeira]').forEach(e => e.hidden = !lixeira);
+  $$('#bulk [data-ativas]').forEach(e => e.hidden = lixeira || !podeFazer('lancar'));
+  $$('#bulk [data-lixeira]').forEach(e => e.hidden = !lixeira || !podeFazer('lixeira'));
 }
 for (const id of ['#busca', '#situacao', '#origem', '#f-tag', '#de', '#ate']) $(id).oninput = desenhar;
 $('#limpar-filtros').onclick = () => {
@@ -126,12 +126,9 @@ $('#b-apagar').onclick = async e => {
   const b = e.target;
   const manuais = selecionadas().filter(c => c.origem === 'manual'), notas = sel.size - manuais.length;
   if (!manuais.length) return avisar('Contas que vieram de nota não podem ser apagadas de vez: elas ficam na lixeira para não voltarem na importação.', true);
-  if (!await pedirJustificativa('Apagar de vez', `Apagar de vez ${manuais.length} conta(s) sem nota. A mesma justificativa vale para todas. Não dá para desfazer.${notas ? ` ${notas} conta(s) de nota continuam na lixeira.` : ''}`)) return;
-  emLote(b, async () => {
-    await apagarArquivosDe(manuais);
-    for (let i = 0; i < manuais.length; i += 80) ok(await sb.from('contas_pagar').delete().in('id', manuais.slice(i, i + 80).map(c => c.id)));
-    return `${manuais.length} conta(s) apagada(s).`;
-  });
+  const m = await pedirJustificativa('Apagar de vez', `Apagar de vez ${manuais.length} conta(s) sem nota. A mesma justificativa vale para todas. Não dá para desfazer.${notas ? ` ${notas} conta(s) de nota continuam na lixeira.` : ''}`);
+  if (!m) return;
+  emLote(b, async () => `${await apagarDeVez(manuais, m)} conta(s) apagada(s).`);
 };
 $('#b-limpar').onclick = () => { sel.clear(); desenhar(); };
 

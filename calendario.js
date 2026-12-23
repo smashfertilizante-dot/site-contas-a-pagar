@@ -29,7 +29,7 @@ function desenharCal() {
   $('#cal-dia').innerHTML = `<div><h2>${nomeDia(calDia)}</h2>
       <div class="sub">${l.length ? `${ab.length ? `A pagar: <b style="color:var(--danger)">${brl(soma(ab))}</b>` : 'Tudo pago'} · ${l.length} conta(s) vencendo` : 'Nenhuma conta vence neste dia.'}</div>${lemb}</div>
     <div>${l.map(c => itemConta(c)).join('')}</div>
-    <button class="btn sm" id="cal-nova">Nova conta para este dia</button>`;
+    ${podeFazer('lancar') ? '<button class="btn sm" id="cal-nova">Nova conta para este dia</button>' : ''}`;
 }
 // Animação do styles.css, só na troca de mês ou de dia (recarregar os dados não repete).
 const animar = (el, classe) => { if (typeof mover === 'function') mover(el, classe); };

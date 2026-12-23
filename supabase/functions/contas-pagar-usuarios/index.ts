@@ -62,7 +62,19 @@ Deno.serve(async (req) => {
           const { data: u } = await adm.auth.admin.getUserById(a.user_id);
           lista.push({ ...a, email: u?.user?.email ?? "", ultimo_acesso: u?.user?.last_sign_in_at ?? null, eu: a.user_id === user.id });
         }
-        return new Response(JSON.stringify({ usuarios: lista, telas: TELAS }), { headers: h });
+        // Quem entra pelo outro sistema (tabela perfis) e também enxerga as contas: só para mostrar na tela, não se edita aqui.
+        const [{ data: pf, error: e1 }, { data: pm, error: e2 }] = await Promise.all([
+          adm.from("perfis").select("user_id,nome,email,papel").eq("ativo", true).order("nome"),
+          adm.from("permissoes").select("papel").eq("gerenciar_financeiro", true),
+        ]);
+        if (e1 || e2) throw e1 ?? e2;
+        const externos = [];
+        for (const p of pf) {
+          if (ac.some((a) => a.user_id === p.user_id) || !(p.papel === "admin" || pm.some((x) => x.papel === p.papel))) continue;
+          const { data: u } = await adm.auth.admin.getUserById(p.user_id);
+          externos.push({ nome: p.nome, email: u?.user?.email ?? p.email ?? "", ultimo_acesso: u?.user?.last_sign_in_at ?? null });
+        }
+        return new Response(JSON.stringify({ usuarios: lista, externos, telas: TELAS }), { headers: h });
       }
       case "criar": {
         const login = texto(b.login, 120), nome = texto(b.nome), senha = String(b.senha ?? "");

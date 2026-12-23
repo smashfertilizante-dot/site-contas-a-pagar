@@ -25,16 +25,25 @@ async function usuariosApi(corpo) {
   }
   return data;
 }
-const telasTexto = t => !Array.isArray(t) ? 'Todas' : t.length ? t.map(x => NOMES_TELAS[x] || x).join(', ') : 'Nenhuma (só Configurações)';
+const telasTexto = t => !Array.isArray(t) ? 'Todas' : t.length ? t.map(x => NOMES_TELAS[x] || x).join(', ') : 'Nenhuma (só Checklist e Configurações)';
 async function listarUsuarios() {
-  usuariosLista = (await usuariosApi({acao: 'listar'})).usuarios;
+  const {usuarios, externos = []} = await usuariosApi({acao: 'listar'});
+  usuariosLista = usuarios;
+  const quando = d => d ? new Date(d).toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'}) : 'nunca';
   $('#u-lista').innerHTML = usuariosLista.map((u, i) => `<tr>
     <td><b>${esc(u.nome || '—')}</b>${u.eu ? ' <span class="sub">(você)</span>' : ''}</td>
     <td>${esc(u.email.replace(/@fitthos\.local$/, ''))}</td>
     <td>${u.papel === 'admin' ? 'Administrador' : 'Usuário'}</td>
     <td>${esc(telasTexto(u.telas))}</td>
-    <td class="sub">${u.ultimo_acesso ? new Date(u.ultimo_acesso).toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'}) : 'nunca'}</td>
+    <td class="sub">${quando(u.ultimo_acesso)}</td>
     <td><button type="button" class="btn" data-u-editar="${i}">Editar</button>${u.eu ? '' : ` <button type="button" class="btn danger" data-u-excluir="${i}">Excluir</button>`}</td></tr>`).join('')
+    + externos.map(u => `<tr>
+    <td><b>${esc(u.nome || '—')}</b></td>
+    <td>${esc(u.email)}</td>
+    <td><span class="tag">Acesso pelo outro sistema</span></td>
+    <td>Todas</td>
+    <td class="sub">${quando(u.ultimo_acesso)}</td>
+    <td class="sub">Gerenciado no outro sistema</td></tr>`).join('')
     || '<tr><td colspan="6" class="sub">Nenhum usuário.</td></tr>';
 }
 function formUsuario(u) {
@@ -48,7 +57,7 @@ function formUsuario(u) {
     <div class="campo">Telas liberadas
       <label><input type="checkbox" name="todas" ${todas ? 'checked' : ''}> Todas as telas</label>
       <div class="telas-opcoes">${Object.entries(NOMES_TELAS).map(([k, n]) => `<label><input type="checkbox" name="tela" value="${k}" ${todas || u.telas.includes(k) ? 'checked' : ''}> ${n}</label>`).join('')}</div>
-      <div class="sub">Configurações fica sempre liberada.</div></div>
+      <div class="sub">Quem não tem <b>Contas</b> só consulta: não lança, paga nem altera. <b>Lixeira</b> libera restaurar e apagar de vez; <b>Importar notas</b> libera a importação. Checklist e Configurações ficam sempre liberados, e administradores podem tudo.</div></div>
     <div class="rodape"><button type="button" class="btn" data-fechar>Cancelar</button><button class="btn primary">Salvar</button></div></form>`;
   const f = dlg.querySelector('form');
   const sinc = () => f.querySelectorAll('[name=tela]').forEach(c => { c.disabled = f.todas.checked; if (f.todas.checked) c.checked = true; });
