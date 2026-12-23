@@ -682,5 +682,38 @@ $('#btn-nova').onclick = () => abrir(null);
   b.onclick = () => { b.disabled = true; b.textContent = 'Atualizando…'; location.reload(); };
   acoes.prepend(b);
 })();
+// ---------------------------------------------------------------- ponte com o ControleNF
+// O ControleNF (programa local, em 127.0.0.1) mostra o site dentro dele, consulta os pagamentos e anexa comprovantes.
+// Só responde à janela que contém o site e roda neste computador, sempre com o login de quem está no site.
+const ORIGEM_PONTE = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/;
+addEventListener('message', async e => {
+  const d = e.data || {};
+  if (e.source !== parent || parent === window || !ORIGEM_PONTE.test(e.origin) || !String(d.tipo).startsWith('controlenf-ponte-')) return;
+  const responder = m => parent.postMessage({tipo: 'controlenf-resposta', id: d.id, ...m}, e.origin);
+  if (d.tipo === 'controlenf-ponte-ping') return responder({ok: true});
+  try {
+    for (let i = 0; i < 300 && $('#carregando'); i++) await new Promise(r => setTimeout(r, 100));
+    const {data: {session}} = await sb.auth.getSession();
+    if (!session || $('#app').hidden) return responder({erro: 'login', msg: 'Entre no site com seu usuário.'});
+    if (d.tipo === 'controlenf-ponte-consultar') {
+      const campos = ['id', 'nota_chave', 'documento', 'fornecedor_doc', 'parcela', 'total_parcelas', 'vencimento', 'valor', 'forma_pagamento', 'pago_em', 'anexos'];
+      const lista = (await buscarContas()).filter(c => c.ativo).map(c => Object.fromEntries(campos.map(k => [k, c[k]])));
+      return responder({ok: true, contas: lista});
+    }
+    if (d.tipo === 'controlenf-ponte-anexar') {
+      const [conta] = ok(await sb.from('contas_pagar').select('id, anexos').eq('id', d.conta));
+      if (!conta) throw new Error('A conta não foi encontrada no site.');
+      await enviarAnexo(conta, d.arquivo, 'comprovante');
+      await carregar();
+      return responder({ok: true});
+    }
+    if (d.tipo === 'controlenf-ponte-abrir') {
+      const r = ok(await sb.storage.from('anexos').createSignedUrl(d.caminho, 600));
+      return responder({ok: true, url: r.signedUrl});
+    }
+    responder({erro: 'falha', msg: 'Pedido desconhecido.'});
+  } catch (x) { responder({erro: 'falha', msg: x.message || String(x)}); }
+});
+
 // Entra depois que o script da página foi carregado.
 addEventListener('DOMContentLoaded', () => entrar().catch(e => { $('#login').hidden = false; falha(e); }).finally(() => $('#carregando')?.remove()));
