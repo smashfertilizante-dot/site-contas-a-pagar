@@ -154,7 +154,12 @@ function aplicarTema(t) {
   if (temaUsuario) document.documentElement.dataset.tema = temaUsuario; else delete document.documentElement.dataset.tema;
   try { temaUsuario ? localStorage.setItem(TEMA_CACHE, temaUsuario) : localStorage.removeItem(TEMA_CACHE); } catch { /* sem cópia local */ }
   for (const r of $$('input[name=tema]')) r.checked = r.value === temaUsuario;
+  rotuloTema();
 }
+// Botão do topo: mostra para qual tema o clique leva. Sem escolha salva, vale o tema do aparelho.
+const temaEscuro = () => temaUsuario ? temaUsuario === 'escuro' : matchMedia('(prefers-color-scheme:dark)').matches;
+function rotuloTema() { const b = $('#btn-tema'); if (b) b.textContent = temaEscuro() ? 'Modo claro' : 'Modo escuro'; }
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', rotuloTema);
 async function carregarTema() {
   const {data, error} = await sb.from('contas_pagar_preferencias').select('tema').maybeSingle();
   if (!error) aplicarTema(data?.tema || '');
@@ -715,9 +720,10 @@ function itemConta(c, comPagar = true) {
 function confirmouPagar(b) {
   if (b.dataset.conf) return true;
   b.dataset.conf = '1';
+  const rotulo = b.textContent;
   b.textContent = 'Confirmar';
   b.classList.add('primary');
-  setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.conf; b.textContent = 'Pagar'; b.classList.remove('primary'); } }, 4000);
+  setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.conf; b.textContent = rotulo; b.classList.remove('primary'); } }, 4000);
   return false;
 }
 async function pagarHoje(id) {
@@ -748,7 +754,7 @@ function desenharPagina() {
 async function mostrarLembretes() {
   try {
     if (typeof lembretesNaEntrada !== 'function') await new Promise((certo, erro) => {
-      document.head.append(Object.assign(document.createElement('script'), {src: 'lembretes.js?v=20261223g', onload: certo, onerror: erro}));
+      document.head.append(Object.assign(document.createElement('script'), {src: 'lembretes.js?v=20261228a', onload: certo, onerror: erro}));
     });
     lembretesNaEntrada();
   } catch (e) { console.error('Lembretes indisponíveis:', e); }
@@ -788,6 +794,13 @@ $('#btn-nova').onclick = () => abrir(null);
   b.innerHTML = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-4M12.2 1.2v3.1H9.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Atualizar'; b.title = 'Atualizar a página'; b.setAttribute('aria-label', 'Atualizar a página');
   b.onclick = () => { b.disabled = true; b.textContent = 'Atualizando…'; location.reload(); };
   acoes.prepend(b);
+  // Trocar o tema direto do topo (guardado no banco, igual em Configurações).
+  if (!['dash', 'cal', 'relatorio'].includes(PAGINA)) return;
+  const t = document.createElement('button');
+  t.type = 'button'; t.className = 'btn'; t.id = 'btn-tema';
+  t.onclick = () => salvarTema(temaEscuro() ? 'claro' : 'escuro').catch(falha);
+  b.after(t);
+  rotuloTema();
 })();
 // ---------------------------------------------------------------- ponte com o ControleNF
 // O ControleNF (programa local, em 127.0.0.1) mostra o site dentro dele, consulta os pagamentos e anexa comprovantes.

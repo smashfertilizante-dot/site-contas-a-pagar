@@ -27,6 +27,7 @@ function desenhar() {
   for (const id of [...sel]) if (!l.some(c => c.id === id)) sel.delete(id);
   $('#total').textContent = `${qtd(l)} · ${brl(soma(l))}`;
   $('#aviso-lixeira').hidden = !lixeira;
+  rotuloFiltros();
   $('#limpar-filtros').hidden = !($('#busca').value || $('#origem').value || $('#f-tag').value || $('#de').value || $('#ate').value || s !== 'aberto');
   $('#lista').innerHTML = !l.length
     ? `<div class="vazio"><h2>${lixeira ? 'A lixeira está vazia' : contas.length ? 'Nenhuma conta com estes filtros' : 'Nenhuma conta ainda'}</h2>${
@@ -73,6 +74,21 @@ $('#lista').onclick = e => {
   const tr = e.target.closest('[data-id]');
   if (tr) abrir(contas.find(c => c.id === tr.dataset.id));
 };
+
+// Celular: origem, tag e datas ficam atrás do botão "Filtros" (no computador aparecem sempre).
+const CAMPOS_EXTRAS = ['#origem', '#f-tag', '#de', '#ate'];
+const btnFiltros = Object.assign(document.createElement('button'), {type: 'button', id: 'btn-filtros', className: 'btn'});
+$('#situacao').after(btnFiltros);
+const caixaFiltros = btnFiltros.closest('.filtros');
+caixaFiltros.classList.add('recolhe');
+function rotuloFiltros() {
+  const n = CAMPOS_EXTRAS.filter(id => $(id).value).length, aberto = caixaFiltros.classList.contains('aberto');
+  btnFiltros.textContent = n ? `Filtros (${n})` : 'Filtros';
+  btnFiltros.classList.toggle('ligado', !!n);
+  btnFiltros.setAttribute('aria-expanded', aberto);
+}
+btnFiltros.onclick = () => { caixaFiltros.classList.toggle('aberto'); rotuloFiltros(); };
+if (matchMedia('(max-width:760px)').matches) $('#busca').placeholder = 'Buscar fornecedor, nota, tag…';
 
 // ---------------------------------------------------------------- ações em lote
 $('#b-data').value = hoje();
