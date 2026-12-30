@@ -14,7 +14,7 @@ for (const r of $$('input[name=tema]')) {
 
 // ---------------------------------------------------------------- Usuários (só administradores)
 // As operações passam pela função segura "contas-pagar-usuarios" no Supabase; o site não tem chave de administrador.
-const NOMES_TELAS = {contas: 'Contas', dash: 'Dashboard', cal: 'Calendário', lixeira: 'Lixeira', lembretes: 'Lembretes', relatorio: 'Relatórios', importar: 'Importar notas'};
+const NOMES_TELAS = {contas: 'Contas', dash: 'Dashboard', cal: 'Calendário', lixeira: 'Lixeira', lembretes: 'Lembretes', relatorio: 'Relatórios', importar: 'Importar notas', notas: 'Notas fiscais'};
 let usuariosLista = [];
 async function usuariosApi(corpo) {
   const {data, error} = await sb.functions.invoke('contas-pagar-usuarios', {body: corpo});
@@ -57,7 +57,7 @@ function formUsuario(u) {
     <div class="campo">Telas liberadas
       <label><input type="checkbox" name="todas" ${todas ? 'checked' : ''}> Todas as telas</label>
       <div class="telas-opcoes">${Object.entries(NOMES_TELAS).map(([k, n]) => `<label><input type="checkbox" name="tela" value="${k}" ${todas || u.telas.includes(k) ? 'checked' : ''}> ${n}</label>`).join('')}</div>
-      <div class="sub">Quem não tem <b>Contas</b> só consulta: não lança, paga nem altera. <b>Lixeira</b> libera restaurar e apagar de vez; <b>Importar notas</b> libera a importação. Checklist e Configurações ficam sempre liberados, e administradores podem tudo.</div></div>
+      <div class="sub">Quem não tem <b>Contas</b> só consulta: não lança, paga nem altera. <b>Lixeira</b> libera restaurar e apagar de vez; <b>Importar notas</b> libera a importação. <b>Notas fiscais</b> mostra as notas; para alterar ou trazer XML precisa também de <b>Contas</b>, e para enviar às contas, de <b>Importar notas</b>. Checklist e Configurações ficam sempre liberados, e administradores podem tudo.</div></div>
     <div class="rodape"><button type="button" class="btn" data-fechar>Cancelar</button><button class="btn primary">Salvar</button></div></form>`;
   const f = dlg.querySelector('form');
   const sinc = () => f.querySelectorAll('[name=tela]').forEach(c => { c.disabled = f.todas.checked; if (f.todas.checked) c.checked = true; });

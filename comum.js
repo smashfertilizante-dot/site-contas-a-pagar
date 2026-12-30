@@ -191,7 +191,7 @@ async function entrar() {
   $('#login').hidden = true;
   $('#app').hidden = false;
   try { animarEntrada(); } catch (e) { console.error(e); }
-  mostrarLembretes(); // sem await: nunca segura nem derruba a entrada
+  mostrarNovidades().then(mostrarLembretes); // sem await: nunca segura nem derruba a entrada. Os lembretes vêm depois do aviso.
 }
 $('#form-login').onsubmit = async e => {
   e.preventDefault();
@@ -746,15 +746,24 @@ const PAGINA = document.body.dataset.pagina;
 let preparada = false;
 function desenharPagina() {
   if (!preparada && typeof prepararPagina === 'function') { preparada = true; prepararPagina(); }
-  for (const f of ['desenhar', 'desenharDash', 'desenharCal', 'desenharRelatorio', 'desenharConfig', 'desenharChecklist']) if (typeof window[f] === 'function') window[f]();
+  for (const f of ['desenhar', 'desenharDash', 'desenharCal', 'desenharRelatorio', 'desenharConfig', 'desenharChecklist', 'desenharNotas']) if (typeof window[f] === 'function') window[f]();
   try { if (typeof lembretesNaEntrada === 'function') desenharLembretes(); } catch (e) { console.error(e); }
+}
+// Aviso do que mudou na versão (novidades.js). É um extra: se falhar, o site segue igual. Dentro do ControleNF não aparece.
+// O arquivo vem sempre novo, sem cache: a cada versão basta editar os textos nele.
+async function mostrarNovidades() {
+  if (parent !== window) return;
+  try {
+    await new Promise((certo, erro) => document.head.append(Object.assign(document.createElement('script'), {src: 'novidades.js?v=' + Date.now(), onload: certo, onerror: erro})));
+    await novidadesNaEntrada();
+  } catch (e) { console.error(e); }
 }
 // Os lembretes são um extra: se falharem, o site abre do mesmo jeito.
 // Logo depois de uma publicação o navegador pode misturar arquivos antigos e novos (cache); se o lembretes.js atual não veio com a página, busca aqui.
 async function mostrarLembretes() {
   try {
     if (typeof lembretesNaEntrada !== 'function') await new Promise((certo, erro) => {
-      document.head.append(Object.assign(document.createElement('script'), {src: 'lembretes.js?v=20261230c', onload: certo, onerror: erro}));
+      document.head.append(Object.assign(document.createElement('script'), {src: 'lembretes.js?v=20261231b', onload: certo, onerror: erro}));
     });
     lembretesNaEntrada();
   } catch (e) { console.error('Lembretes indisponíveis:', e); }
