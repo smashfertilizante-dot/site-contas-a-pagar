@@ -14,7 +14,7 @@ for (const r of $$('input[name=tema]')) {
 
 // ---------------------------------------------------------------- Usuários (só administradores)
 // As operações passam pela função segura "contas-pagar-usuarios" no Supabase; o site não tem chave de administrador.
-const NOMES_TELAS = {contas: 'Contas', dash: 'Dashboard', cal: 'Calendário', lixeira: 'Lixeira', lembretes: 'Lembretes', relatorio: 'Relatórios', notas: 'Notas fiscais', importar: 'Importar notas'};
+const NOMES_TELAS = {contas: 'Contas', dash: 'Dashboard', cal: 'Calendário', lixeira: 'Lixeira', lembretes: 'Lembretes', relatorio: 'Relatórios', importar: 'Importar notas'};
 let usuariosLista = [];
 async function usuariosApi(corpo) {
   const {data, error} = await sb.functions.invoke('contas-pagar-usuarios', {body: corpo});

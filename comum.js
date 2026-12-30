@@ -746,7 +746,7 @@ const PAGINA = document.body.dataset.pagina;
 let preparada = false;
 function desenharPagina() {
   if (!preparada && typeof prepararPagina === 'function') { preparada = true; prepararPagina(); }
-  for (const f of ['desenhar', 'desenharDash', 'desenharCal', 'desenharRelatorio', 'desenharConfig', 'desenharChecklist', 'desenharNotas']) if (typeof window[f] === 'function') window[f]();
+  for (const f of ['desenhar', 'desenharDash', 'desenharCal', 'desenharRelatorio', 'desenharConfig', 'desenharChecklist']) if (typeof window[f] === 'function') window[f]();
   try { if (typeof lembretesNaEntrada === 'function') desenharLembretes(); } catch (e) { console.error(e); }
 }
 // Os lembretes são um extra: se falharem, o site abre do mesmo jeito.
@@ -754,7 +754,7 @@ function desenharPagina() {
 async function mostrarLembretes() {
   try {
     if (typeof lembretesNaEntrada !== 'function') await new Promise((certo, erro) => {
-      document.head.append(Object.assign(document.createElement('script'), {src: 'lembretes.js?v=20261228a', onload: certo, onerror: erro}));
+      document.head.append(Object.assign(document.createElement('script'), {src: 'lembretes.js?v=20261230c', onload: certo, onerror: erro}));
     });
     lembretesNaEntrada();
   } catch (e) { console.error('Lembretes indisponíveis:', e); }

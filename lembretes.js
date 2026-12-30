@@ -17,7 +17,7 @@ function abrirLembretes() {
   sessionStorage.setItem(VISTOS, '1');
   // Navegador com o styles.css antigo guardado: busca o atual.
   if (getComputedStyle(dlgLembretes).getPropertyValue('--lb-pronto').trim() !== '2' && !$('#lb-estilo'))
-    document.head.append(Object.assign(document.createElement('link'), {id: 'lb-estilo', rel: 'stylesheet', href: 'styles.css?v=20261228a'}));
+    document.head.append(Object.assign(document.createElement('link'), {id: 'lb-estilo', rel: 'stylesheet', href: 'styles.css?v=20261230c'}));
   if (!dlgLembretes.open) {
     lbAba = 'todos'; lbDias = 3;
     montarLembretes(); // antes de abrir, para o foco cair no botão Fechar
