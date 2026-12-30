@@ -1,6 +1,6 @@
 // comum.js: login, permissões, carga de dados, arquivos, janela da conta e utilitários usados por todas as páginas.
 // A chave abaixo é pública por natureza: quem protege os dados são o login e as regras do banco.
-const sb = supabase.createClient('https://meipjhcyycocpjmekglg.supabase.co', 'sb_publishable_IdLq1I-N04Xx7WkZBdG2Ew_4YYCartR',
+const sb = supabase.createClient('https://supabaseenvoy-gx6msnkehingltrb5xjp1mce.179.236.84.82.sslip.io', 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc5ODY0ODA4MCwiZXhwIjo0OTU0MzIxNjgwLCJyb2xlIjoiYW5vbiJ9.WmgdEf7-ExMaq_o0ErzedLH-dgLOSFfl1i_7ojR4N3U',
   {auth: {storageKey: 'contas-a-pagar'}});
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
