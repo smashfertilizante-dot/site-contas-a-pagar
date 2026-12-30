@@ -1,6 +1,6 @@
-/* ---------- movimento: padr├úo ├║nico de todo o site (dura├º├Áes, curvas e dist├óncias) ----------
-   mov-1 toque (bot├Áes) ┬À mov-2 aviso, menu e sa├¡da de janela ┬À mov-3 entrada de tela e de janela ┬À mov-sai sa├¡da dos lembretes
-   Com "reduzir movimento" ligado no aparelho, as dist├óncias zeram e tudo vira um surgir curto. */
+/* ---------- movimento: padrão único de todo o site (durações, curvas e distâncias) ----------
+   mov-1 toque (botões) · mov-2 aviso, menu e saída de janela · mov-3 entrada de tela e de janela · mov-sai saída dos lembretes
+   Com "reduzir movimento" ligado no aparelho, as distâncias zeram e tudo vira um surgir curto. */
 :root{
   --mov-1:.14s; --mov-2:.24s; --mov-3:.42s; --mov-sai:.38s; --mov-passo:45ms;
   --curva:cubic-bezier(.2,.9,.3,1); --curva-mola:cubic-bezier(.2,1.1,.35,1); --curva-sai:cubic-bezier(.5,-.25,.8,.5);
@@ -13,12 +13,12 @@
   --text:#12211b; --text-2:#33453d; --muted:#5a6d64; --primary:#00614a; --primary-hover:#004b39; --primary-soft:#e4f1eb; --on-primary:#fff;
   --danger:#c81e1e; --danger-soft:#fdf0ef; --ok:#157a3c; --shadow-lg:0 24px 48px -12px rgba(5,40,30,.28); --sombra:0 1px 2px rgba(5,40,30,.05),0 6px 16px -10px rgba(5,40,30,.16); color-scheme:light;
   --folha:#8cc63f; --laranja:#f7941d;
-  /* gr├íficos: s├®rie 1 = pago / valores, s├®rie 2 = a pagar */
+  /* gráficos: série 1 = pago / valores, série 2 = a pagar */
   --s1:#0a7f5c; --s2:#f7941d; --grid:#e4ebe7; --base:#b4c3bb; --neutra:#94a69d;
   /* faixa do menu e fundo da entrada */
   --trilho-1:#00614a; --trilho-2:#004233;
   --raio:14px; --raio-c:10px;
-  /* ├¡cones (m├íscaras: pegam a cor do texto) */
+  /* ícones (máscaras: pegam a cor do texto) */
   --i-contas:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-3-2-3 2-3-2-3 2z'/%3E%3Cpath d='M9.5 8h5M9.5 12h5'/%3E%3C/svg%3E");
   --i-dash:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16'/%3E%3Cpath d='M7 16v-4M12 16V5M17 16V9'/%3E%3C/svg%3E");
   --i-cal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='16' height='16' rx='2.5'/%3E%3Cpath d='M4 10h16M8.5 3v4M15.5 3v4'/%3E%3C/svg%3E");
@@ -107,7 +107,7 @@ header .acoes{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
 .card .value{font-size:25px;line-height:1.25;font-weight:700;letter-spacing:-.025em;margin:8px 0 2px;font-variant-numeric:tabular-nums}
 button.card{cursor:pointer}
 button.card:hover{border-color:color-mix(in srgb,var(--tom) 55%,var(--border))}
-/* ├¡cone de cada cart├úo, na cor do que ele mostra */
+/* ícone de cada cartão, na cor do que ele mostra */
 .card[data-s]::before,.card[data-s]::after{content:"";position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:10px}
 .card[data-s]::before{background:color-mix(in srgb,var(--tom) 13%,transparent)}
 .card[data-s]::after{background:var(--tom);-webkit-mask:var(--ic,var(--i-contas)) center/18px no-repeat;mask:var(--ic,var(--i-contas)) center/18px no-repeat}
@@ -190,7 +190,7 @@ details.tabela{overflow-x:auto;min-width:0}
 details.tabela summary{cursor:pointer;color:var(--muted);font-size:12.5px}
 .curto{display:none}
 table.mini th,table.mini td{padding:6px 10px;font-size:12.5px}
-/* ---------- calend├írio e lembretes ---------- */
+/* ---------- calendário e lembretes ---------- */
 .cal-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal .dow{font-size:12px;color:var(--muted);font-weight:600;text-align:center;padding:2px 0}
@@ -221,7 +221,7 @@ table.mini th,table.mini td{padding:6px 10px;font-size:12.5px}
 .l-total{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:2px}
 .l-total b{font-size:22px;letter-spacing:-.01em}
 .l-vencidas{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-/* Rodap├® que fica sempre ├á vista no fim da janela, mesmo com a lista comprida */
+/* Rodapé que fica sempre à vista no fim da janela, mesmo com a lista comprida */
 form.lembretes{padding-bottom:0}
 .rodape.fixo{position:sticky;bottom:0;z-index:2;background:var(--surface);margin:0 -24px;padding:12px 24px 22px;border-top:1px solid var(--border)}
 @media (max-width:960px){.cal-layout{grid-template-columns:minmax(0,1fr)}}
@@ -243,7 +243,7 @@ dl.grade{background:var(--surface-2);border:1px solid var(--border);border-radiu
 dt{font-size:12px;color:var(--muted)}
 dd{margin:0;font-weight:500;overflow-wrap:anywhere}
 .rodape{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-/* Os bot├Áes ficam ├á vista no fim da janela, mesmo com o formul├írio comprido */
+/* Os botões ficam à vista no fim da janela, mesmo com o formulário comprido */
 @media (min-height:600px){
   dialog:not(.lb){scroll-padding-bottom:90px}
   dialog:not(.lb) form:has(> .rodape){padding-bottom:0}
@@ -254,7 +254,7 @@ dd{margin:0;font-weight:500;overflow-wrap:anywhere}
 .aviso{background:#06382b;color:#fff;border:1px solid rgba(255,255,255,.14);font-weight:500;padding:12px 18px;border-radius:12px;box-shadow:var(--shadow-lg)}
 .aviso.err{background:#b42318}
 
-/* ---------- relat├│rio (impress├úo / PDF) ---------- */
+/* ---------- relatório (impressão / PDF) ---------- */
 #relatorio{display:none}
 @media print{
   @page{size:A4;margin:12mm}
@@ -299,7 +299,7 @@ dd{margin:0;font-weight:500;overflow-wrap:anywhere}
   #total{margin-left:0}
   .filtros.f-grade #limpar-filtros{justify-self:start}
   .cal-nav h2{flex:1;min-width:0!important}
-  /* Sele├º├úo em lote: fica presa no topo enquanto rola a lista */
+  /* Seleção em lote: fica presa no topo enquanto rola a lista */
   .bulk{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 12px}
   .bulk > *{min-width:0}
   .bulk .grupo{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
@@ -342,7 +342,7 @@ dd{margin:0;font-weight:500;overflow-wrap:anywhere}
   table.parcelas .input{width:100%!important}
 }
 @media (max-width:460px){.grade{grid-template-columns:minmax(0,1fr)}}
-/* Telas de toque: alvos maiores e letra de 16px nos campos (o iPhone d├í zoom em campo com letra menor). */
+/* Telas de toque: alvos maiores e letra de 16px nos campos (o iPhone dá zoom em campo com letra menor). */
 @media (pointer:coarse){
   .input,.input.sm,.tag-editor input,select,textarea{font-size:16px}
   label.campo .input,div.campo .input{font-size:16px}
@@ -387,7 +387,7 @@ a.m-item{text-decoration:none}
   .m-item{padding:12px}
   #menu-fundo{position:fixed;inset:0;z-index:55;background:rgba(3,28,21,.5)}
   #menu-fechar{display:inline-block}
-  /* Topo: Menu ao lado do t├¡tulo; bot├Áes na linha de baixo, dividindo a largura */
+  /* Topo: Menu ao lado do título; botões na linha de baixo, dividindo a largura */
   #app > header > div:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center}
   #btn-menu{display:inline-block;grid-row:1/span 2}
 }
@@ -424,14 +424,14 @@ a.m-item{text-decoration:none}
 .temas label:hover{background:var(--hover)}
 .temas label:has(:checked){border-color:var(--primary);background:var(--primary-soft);color:var(--text)}
 .temas input{margin:0}
-/* Importar e Relat├│rios */
+/* Importar e Relatórios */
 .painel:has(> #btn-importar)::before{content:"";width:52px;height:52px;border-radius:var(--raio);background:var(--i-importar) center/0 no-repeat,var(--primary);-webkit-mask:linear-gradient(#000,#000),var(--i-importar) center/28px no-repeat;mask:linear-gradient(#000,#000),var(--i-importar) center/28px no-repeat;-webkit-mask-composite:xor;mask-composite:exclude}
 #pagina-relatorio form{display:grid;gap:18px}
 #pagina-relatorio h2{margin:0 0 4px}
 #pagina-relatorio .rodape{border-top:1px solid var(--border);padding-top:16px}
 #r-previa{font-size:14px;font-weight:600;color:var(--text)}
 
-/* Anima├º├úo de carregamento: folhas da marca pulsando */
+/* Animação de carregamento: folhas da marca pulsando */
 :is(#carregando,.carregando){position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:10px;background:var(--bg);color:var(--muted);font-size:13px;--folha:#0b6b3a;--folha-2:#7cc242}
 :root[data-tema="escuro"] :is(#carregando,.carregando){--folha:#4fd18b;--folha-2:#b6e38a}
 @media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) :is(#carregando,.carregando){--folha:#4fd18b;--folha-2:#b6e38a}}
@@ -441,7 +441,7 @@ a.m-item{text-decoration:none}
 @keyframes folha2{0%,100%{transform:rotate(0)}50%{transform:rotate(-10deg)}}
 @media (prefers-reduced-motion:reduce){:is(#carregando,.carregando) svg,:is(#carregando,.carregando) .f2{animation:none}}
 
-/* Configura├º├Áes: usu├írios */
+/* Configurações: usuários */
 .usuarios{padding:20px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .tabela-wrap{overflow-x:auto}
 .tabela-usuarios .tag{border-radius:8px;line-height:1.35;padding:2px 8px}
@@ -452,7 +452,7 @@ a.m-item{text-decoration:none}
 .tabela-usuarios td:last-child{text-align:right;white-space:nowrap}
 .telas-opcoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px;border:1px solid var(--border);border-radius:8px;padding:10px}
 .telas-opcoes label{display:flex;gap:6px;align-items:center}
-/* No celular cada usu├írio vira um bloco (antes os bot├Áes ficavam fora da tela) */
+/* No celular cada usuário vira um bloco (antes os botões ficavam fora da tela) */
 @media (max-width:760px){
   .tabela-usuarios thead{display:none}
   .tabela-usuarios,.tabela-usuarios tbody{display:block}
@@ -545,7 +545,7 @@ a.m-item{text-decoration:none}
 /* Tela baixa (celular deitado): tudo rola junto */
 @media (max-height:480px){.lb{overflow-y:auto}.lb-corpo{flex:none;overflow:visible}}
 
-/* Entrada: a janela sobe, o sino balan├ºa e os cart├Áes chegam em sequ├¬ncia */
+/* Entrada: a janela sobe, o sino balança e os cartões chegam em sequência */
 .lb-entra[open]{animation:lb-janela var(--mov-3) var(--curva-mola) backwards}
 .lb-entra[open]::backdrop{animation:lb-fundo .3s ease-out backwards}
 .lb-entra .lb-sino{animation:lb-salta .45s .16s cubic-bezier(.2,1.5,.4,1) backwards}
@@ -560,7 +560,7 @@ a.m-item{text-decoration:none}
 @keyframes lb-salta{from{opacity:0;transform:scale(.3)}}
 @keyframes lb-folha{from{opacity:0;transform:rotate(-35deg) scale(.6)}}
 @keyframes lb-sino{20%{transform:rotate(16deg)}40%{transform:rotate(-13deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
-/* Sa├¡da: vale para X, Esc, clique fora e bot├Áes. A janela some por cima da p├ígina, que j├í aceita cliques. */
+/* Saída: vale para X, Esc, clique fora e botões. A janela some por cima da página, que já aceita cliques. */
 .lb{transition:opacity .24s .14s ease-in,transform var(--mov-sai) var(--curva-sai),display var(--mov-sai) allow-discrete,overlay var(--mov-sai) allow-discrete}
 .lb::backdrop{transition:opacity .38s ease-in,display .38s allow-discrete,overlay .38s allow-discrete}
 .lb:not([open]){opacity:0;transform:translateY(60px) scale(.88);pointer-events:none}
@@ -574,7 +574,7 @@ a.m-item{text-decoration:none}
   .lb,.lb::backdrop{transition-duration:.12s;transition-delay:0s}
   .lb:not([open]),.lb:not([open]) :is(.lb-cartao,.lb-grupo h3,.lb-ver){transform:none;transition:none;opacity:1}
 }
-/* Item do menu: destaque quando h├í lembretes; o sino balan├ºa s├│ uma vez ao abrir a p├ígina */
+/* Item do menu: destaque quando há lembretes; o sino balança só uma vez ao abrir a página */
 #m-lembretes::before{transform-origin:50% 10%;--s:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a2 2 0 0 0-2 2v.5A6.5 6.5 0 0 0 5.5 11v4L4 17v1h16v-1l-1.5-2v-4A6.5 6.5 0 0 0 14 4.5V4a2 2 0 0 0-2-2zM9.5 19.5a2.5 2.5 0 0 0 5 0z'/%3E%3C/svg%3E");-webkit-mask:var(--s) center/contain no-repeat;mask:var(--s) center/contain no-repeat}
 #m-lembretes .badge{margin-left:auto}
 #m-lembretes:has(.badge){background:#0a7f5c;color:#fff}
@@ -583,11 +583,11 @@ a.m-item{text-decoration:none}
 #m-lembretes:has(.badge)::before{animation:lb-sino .9s .6s ease-in-out}
 @media (prefers-reduced-motion:reduce){#m-lembretes::before{animation:none!important}}
 
-/* ---------- reforma v1.13: pe├ºas usadas em mais de uma tela ---------- */
+/* ---------- reforma v1.13: peças usadas em mais de uma tela ---------- */
 #view-dash,#view-cal{grid-template-columns:minmax(0,1fr)}
 .so-cel{display:none}
 .rotulo{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
-/* escolha entre poucas op├º├Áes, lado a lado */
+/* escolha entre poucas opções, lado a lado */
 .segmentos{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--border);border-radius:var(--raio-c);background:var(--surface-2)}
 .segmentos button{border:0;background:transparent;border-radius:7px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
 .segmentos button:hover{color:var(--text)}
@@ -603,7 +603,7 @@ a.m-item{text-decoration:none}
 .nome-conta{border:0;padding:0;background:none;text-align:left;font-weight:700;font-size:14.5px;line-height:1.35;cursor:pointer;overflow-wrap:anywhere}
 .btn.b-danfe{padding:2px 8px;font-size:12px}
 .segmentos button,.chip,.linha-conta,.conta-dia,.outra{transition:background-color var(--mov-1),border-color var(--mov-1),color var(--mov-1)}
-/* cart├úo de total (Calend├írio e Relat├│rios) */
+/* cartão de total (Calendário e Relatórios) */
 .card.total{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
 .card.total .value{margin:0;font-size:21px;overflow-wrap:anywhere}
 .t-verde .value{color:var(--primary)}.t-vermelho{--tom:var(--danger)}.t-vermelho .value{color:var(--danger)}.t-ok .value{color:var(--ok)}
@@ -651,7 +651,7 @@ a.m-item{text-decoration:none}
 .faixa{display:flex;gap:2px;height:10px}
 .faixa span{flex-basis:0;min-width:4px}.faixa span:first-child{border-radius:5px 0 0 5px}.faixa span:last-child{border-radius:0 5px 5px 0}
 
-/* ---------- reforma: calend├írio ---------- */
+/* ---------- reforma: calendário ---------- */
 .cal-layout{grid-template-columns:minmax(0,1fr) 380px}
 #cal-filtro{margin-left:auto}
 .cal .dow{text-transform:uppercase;letter-spacing:.03em}
@@ -710,7 +710,7 @@ a.m-item{text-decoration:none}
 .lb-pe{align-items:center}.lb-pe .sub{margin-right:auto}
 .lb-verde.primary,.btn.lb-verde:disabled{background:var(--lb-verde-2)}
 
-/* ---------- reforma: relat├│rios ---------- */
+/* ---------- reforma: relatórios ---------- */
 .r-campos{grid-template-columns:repeat(4,minmax(0,1fr))}
 .r-datas{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:14px}
 .r-sem-data{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--text-2);cursor:pointer}
@@ -761,7 +761,7 @@ a.m-item{text-decoration:none}
   #pagina-relatorio form:not(.aberto) .extra{display:none}
   #pagina-relatorio .chips{gap:6px}#pagina-relatorio .chip{padding:5px 11px;font-size:12.5px}
   #pagina-relatorio .rodape{flex-wrap:nowrap}#pagina-relatorio .rodape .btn{padding-left:8px;padding-right:8px}
-  /* pr├®via do relat├│rio: cada conta vira um bloco */
+  /* prévia do relatório: cada conta vira um bloco */
   #r-previa thead{display:none}#r-previa :is(table,tbody,tfoot){display:block}
   #r-previa tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--border)}
   #r-previa td:nth-child(n){padding:0;border:0;background:none}
@@ -769,7 +769,7 @@ a.m-item{text-decoration:none}
   #r-previa tr.grupo td:nth-child(n){padding:0}
   .p-forn{grid-column:1/-1;order:0}.p-venc{order:1;color:var(--muted)}.p-valor{order:2}.p-sit{order:3}.p-forma{order:4;text-align:right;color:var(--muted)}
   #r-previa :is(.p-doc,.p-desc){display:none}
-  /* Contas: situa├º├úo e bot├úo na mesma linha; o resto recolhido */
+  /* Contas: situação e botão na mesma linha; o resto recolhido */
   .filtros.recolhe #btn-filtros{display:block}
   .filtros.recolhe{grid-template-columns:minmax(0,1fr) auto}
   .filtros.recolhe > :is(#total,#origem,#f-tag,label){grid-column:1/-1}
@@ -804,7 +804,7 @@ a.m-item{text-decoration:none}
 @keyframes mov-risca{from{text-decoration-color:transparent;color:var(--text)}}
 @keyframes mov-pulsa{50%{opacity:.85}}
 
-/* Toque: bot├Áes, menu, filtros, linhas e barras respondem com a mesma suavidade */
+/* Toque: botões, menu, filtros, linhas e barras respondem com a mesma suavidade */
 .btn,.m-item,.input,.card,.dia,.hb,.col,.pill,#lista tbody tr,.ck-lista li{transition:background-color var(--mov-1),border-color var(--mov-1),color var(--mov-1),box-shadow var(--mov-1),opacity var(--mov-1),transform var(--mov-1)}
 .btn:active:not(:disabled),.m-item:active,button.card:active,.dia:active{transform:scale(var(--mov-toque))}
 .input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent)}
@@ -812,7 +812,7 @@ a.m-item{text-decoration:none}
   #d-cards .card:hover:not(:active){transform:translateY(-3px);box-shadow:0 10px 20px -10px rgba(5,40,30,.35)}
 }
 
-/* Entrada da tela: s├│ na abertura da p├ígina (classe .entra, comum.js). Filtro, recarga e redesenho n├úo repetem. */
+/* Entrada da tela: só na abertura da página (classe .entra, comum.js). Filtro, recarga e redesenho não repetem. */
 .entra :is(.card,.quadro,.hb,.campo,tbody>tr,.item-dia,.ck-lista>li):nth-child(1),.mov-lista>:nth-child(1),#menu.aberto>:nth-child(1){--i:1}
 .entra :is(.card,.quadro,.hb,.campo,tbody>tr,.item-dia,.ck-lista>li):nth-child(2),.mov-lista>:nth-child(2),#menu.aberto>:nth-child(2){--i:2}
 .entra :is(.card,.quadro,.hb,.campo,tbody>tr,.item-dia,.ck-lista>li):nth-child(3),.mov-lista>:nth-child(3),#menu.aberto>:nth-child(3){--i:3}
@@ -842,7 +842,7 @@ a.m-item{text-decoration:none}
 .entra .linha-conta{animation:mov-esquerda var(--mov-3) calc(180ms + var(--i,1)*30ms) var(--curva) backwards}
 .entra .campo{animation:mov-sobe var(--mov-3) calc(100ms + var(--i,1)*35ms) var(--curva) backwards}
 .entra .dia{animation:mov-dia var(--mov-3) calc(100ms + var(--i)*55ms) var(--curva) backwards}
-/* Listas: s├│ as 14 primeiras linhas se movem; com milhares de contas o custo ├® o mesmo */
+/* Listas: só as 14 primeiras linhas se movem; com milhares de contas o custo é o mesmo */
 :is(.entra :is(tbody,.ck-lista,#cal-dia>div),.mov-lista)>:nth-child(-n+14):is(tr,li,.item-dia){animation:mov-sobe var(--mov-3) calc(140ms + var(--i,1)*30ms) var(--curva) backwards}
 #cal-dia.mov-lista>div{animation:mov-direita var(--mov-3) var(--curva) backwards}
 
@@ -852,13 +852,13 @@ a.m-item{text-decoration:none}
 .ck-lista .mov-novo{animation:mov-novo .6s var(--curva)}
 .ck-lista .mov-tira{animation:mov-tira var(--mov-2) ease-in forwards}
 .ck-lista .mov-feito .ck-texto{animation:mov-risca .45s ease-out}
-/* Aparecem quando precisam (de escondido para vis├¡vel), uma vez s├│ */
+/* Aparecem quando precisam (de escondido para visível), uma vez só */
 .bulk,.aviso-lixeira,.erro,#limpar-filtros{animation:mov-desce var(--mov-2) var(--curva)}
 .secundarias.aberto,details[open]>table{animation:mov-surge var(--mov-2)}
 #dica{animation:mov-surge var(--mov-1)}
 #login form{animation:mov-sobe var(--mov-3) var(--curva)}
 
-/* Janelas: entram subindo; ao fechar (X, Esc, Cancelar, Salvar) somem por cima da p├ígina, que j├í aceita cliques */
+/* Janelas: entram subindo; ao fechar (X, Esc, Cancelar, Salvar) somem por cima da página, que já aceita cliques */
 dialog{position:fixed;inset:0;margin:auto}
 dialog:not(.lb)[open]{animation:mov-janela var(--mov-3) var(--curva-mola)}
 dialog:not(.lb)[open]::backdrop{animation:mov-surge .24s ease-out}
@@ -881,14 +881,14 @@ dialog:not(.lb):not([open])::backdrop{opacity:0;pointer-events:none}
 #btn-atualizar svg{vertical-align:-1.5px;margin-right:2px;transition:transform var(--mov-3) var(--curva)}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){#btn-atualizar:hover svg{transform:rotate(180deg)}}
 
-/* Carregamento: as folhas s├│ aparecem se demorar um pouco, e a tela some suave */
+/* Carregamento: as folhas só aparecem se demorar um pouco, e a tela some suave */
 #carregando>*{animation:mov-surge var(--mov-2) .15s backwards}
 #carregando>svg{animation:folha 1.4s ease-in-out infinite,mov-surge var(--mov-2) .15s backwards}
 .carregando.sai{opacity:0;pointer-events:none;transition:opacity var(--mov-2) ease-out}
 @starting-style{.carregando.sai{opacity:1}}
 #btn-importar:disabled{animation:mov-pulsa 1.2s ease-in-out infinite}
 
-/* Troca de p├ígina: a tela atual some e a nova surge. A regra que liga isso fica no head de cada p├ígina (aqui seria lida tarde demais) */
+/* Troca de página: a tela atual some e a nova surge. A regra que liga isso fica no head de cada página (aqui seria lida tarde demais) */
 ::view-transition{pointer-events:none}
 ::view-transition-old(root){animation-duration:.14s}
 ::view-transition-new(root){animation-duration:.24s}
@@ -897,7 +897,7 @@ dialog:not(.lb):not([open])::backdrop{opacity:0;pointer-events:none}
   #carregando>svg,#btn-importar:disabled{animation:none}
   dialog:not(.lb)[open]::backdrop,dialog:not(.lb)::backdrop{animation-duration:.12s;transition-duration:.12s}
 }
-/* Impress├úo e PDF: nada em movimento */
+/* Impressão e PDF: nada em movimento */
 @media print{*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Notas fiscais */

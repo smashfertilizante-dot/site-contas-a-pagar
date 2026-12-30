@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Lixeira ┬À Contas a pagar</title>
+<title>Lixeira · Contas a pagar</title>
 <script>try{var t=localStorage.getItem("contas-a-pagar-tema");if(t==="claro"||t==="escuro")document.documentElement.dataset.tema=t}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
-<link rel="stylesheet" href="styles.css?v=20261230a">
+<link rel="stylesheet" href="styles.css?v=20261230b">
 </head>
 <body data-pagina="lixeira">
 <script src="abertura.js?v=20261223g"></script>
-<div id="carregando" role="status" aria-live="polite"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><path class="f1" d="M30 58C12 52 6 34 12 10c20 6 28 24 18 48z"/><path class="f2" d="M34 58c0-18 8-30 24-34-1 18-9 30-24 34z"/></svg><span>CarregandoÔÇª</span></div>
+<div id="carregando" role="status" aria-live="polite"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><path class="f1" d="M30 58C12 52 6 34 12 10c20 6 28 24 18 48z"/><path class="f2" d="M34 58c0-18 8-30 24-34-1 18-9 30-24 34z"/></svg><span>Carregando…</span></div>
 <div id="login" hidden>
   <form id="form-login">
     <span class="logo"><img class="logo-claro" src="logo-claro.jpeg" alt="Fitthos Agroscience"><img class="logo-escuro" src="logo-escuro.jpeg" alt="Fitthos Agroscience"></span>
-    <div><h1>Contas a pagar</h1><div class="sub">Entre com seu usu├írio (ou e-mail) e senha.</div></div>
-    <label class="campo">Usu├írio ou e-mail<input class="input" name="email" autocomplete="username" autocapitalize="none" required></label>
+    <div><h1>Contas a pagar</h1><div class="sub">Entre com seu usuário (ou e-mail) e senha.</div></div>
+    <label class="campo">Usuário ou e-mail<input class="input" name="email" autocomplete="username" autocapitalize="none" required></label>
     <label class="campo">Senha<span class="senha-campo"><input class="input" type="password" name="senha" autocomplete="current-password" required><button type="button" class="btn sm" id="ver-senha" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></span></label>
     <div class="erro" id="login-erro" role="alert" hidden></div>
     <button class="btn primary">Entrar</button>
@@ -28,22 +28,22 @@
 
 <div id="app" hidden>
   <nav id="menu" aria-label="Menu">
-    <div class="menu-topo"><span class="logo"><img class="logo-claro" src="logo-claro.jpeg" alt="Fitthos Agroscience"><img class="logo-escuro" src="logo-escuro.jpeg" alt="Fitthos Agroscience"></span><button type="button" class="btn sm ghost" id="menu-fechar" aria-label="Fechar menu">Ô£ò</button></div>
+    <div class="menu-topo"><span class="logo"><img class="logo-claro" src="logo-claro.jpeg" alt="Fitthos Agroscience"><img class="logo-escuro" src="logo-escuro.jpeg" alt="Fitthos Agroscience"></span><button type="button" class="btn sm ghost" id="menu-fechar" aria-label="Fechar menu">✕</button></div>
     <a class="m-item" data-m="contas" href="contas.html">Contas</a>
     <a class="m-item" data-m="dash" href="dashboard.html">Dashboard</a>
-    <a class="m-item" data-m="cal" href="calendario.html">Calend├írio</a>
+    <a class="m-item" data-m="cal" href="calendario.html">Calendário</a>
     <a class="m-item" data-m="lixeira" href="lixeira.html">Lixeira</a>
     <hr>
     <a class="m-item" data-m="lembretes" href="lembretes.html" id="m-lembretes">Lembretes</a>
-    <a class="m-item" data-m="relatorio" href="relatorios.html">Relat├│rios</a>
+    <a class="m-item" data-m="relatorio" href="relatorios.html">Relatórios</a>
     <a class="m-item" data-m="notas" href="notas.html">Notas fiscais</a>
     <a class="m-item" data-m="importar" href="importar.html">Importar notas</a>
     <a class="m-item" data-m="checklist" href="checklist.html">Checklist</a>
-    <a class="m-item" data-m="config" href="configuracoes.html">Configura├º├Áes</a>
+    <a class="m-item" data-m="config" href="configuracoes.html">Configurações</a>
   </nav>
   <div id="menu-fundo" hidden></div>
   <header>
-    <div><button type="button" class="btn sm" id="btn-menu" aria-controls="menu" aria-expanded="false">Ôÿ░ Menu</button><h1>Lixeira</h1><div class="sub" id="ultima"></div></div>
+    <div><button type="button" class="btn sm" id="btn-menu" aria-controls="menu" aria-expanded="false">☰ Menu</button><h1>Lixeira</h1><div class="sub" id="ultima"></div></div>
     <div class="acoes"><button class="btn primary" id="btn-nova">Nova conta</button></div>
   </header>
 
@@ -51,8 +51,8 @@
     <section class="cards" id="cards"></section>
     <section class="painel">
       <div class="filtros f-grade">
-        <input class="input" id="busca" type="search" placeholder="Buscar fornecedor, descri├º├úo, nota, tag ou CNPJÔÇª" aria-label="Buscar">
-        <select class="input" id="situacao" aria-label="Situa├º├úo">
+        <input class="input" id="busca" type="search" placeholder="Buscar fornecedor, descrição, nota, tag ou CNPJ…" aria-label="Buscar">
+        <select class="input" id="situacao" aria-label="Situação">
           <option value="aberto">Em aberto</option><option value="vencida">Vencidas</option><option value="30">Vencem em 30 dias</option>
           <option value="sem-data">Sem vencimento</option><option value="paga">Pagas</option><option value="">Todas</option>
           <option value="lixeira">Lixeira</option>
@@ -62,20 +62,20 @@
         </select>
         <select class="input" id="f-tag" aria-label="Tag"></select>
         <label>Vencimento de <input class="input" type="date" id="de"></label>
-        <label>at├® <input class="input" type="date" id="ate"></label>
+        <label>até <input class="input" type="date" id="ate"></label>
         <button class="btn sm ghost" id="limpar-filtros" hidden>Limpar filtros</button>
         <span class="sub" id="total"></span>
       </div>
-      <div class="aviso-lixeira sub" id="aviso-lixeira" hidden>Contas exclu├¡das ficam aqui. As que vieram de nota n├úo podem ser apagadas de vez, para n├úo voltarem na pr├│xima importa├º├úo do sistema.</div>
+      <div class="aviso-lixeira sub" id="aviso-lixeira" hidden>Contas excluídas ficam aqui. As que vieram de nota não podem ser apagadas de vez, para não voltarem na próxima importação do sistema.</div>
       <div class="bulk" id="bulk" hidden>
         <span class="strong" id="bulk-info"></span>
         <span class="grupo" data-ativas><input class="input sm" type="date" id="b-data" aria-label="Data do pagamento"><button class="btn sm primary" id="b-pagar">Marcar pagas</button><button class="btn sm" id="b-desfazer">Desfazer pagamento</button></span>
         <span class="grupo" data-ativas><select class="input sm" id="b-forma" aria-label="Forma de pagamento"></select><button class="btn sm" id="b-forma-ok">Aplicar forma</button></span>
-        <span class="grupo" data-ativas><input class="input sm" id="b-tag" list="lista-tags" placeholder="Tag" style="width:120px" aria-label="Tag"><button class="btn sm" id="b-tag-add">+ Tag</button><button class="btn sm" id="b-tag-rem">ÔêÆ Tag</button></span>
+        <span class="grupo" data-ativas><input class="input sm" id="b-tag" list="lista-tags" placeholder="Tag" style="width:120px" aria-label="Tag"><button class="btn sm" id="b-tag-add">+ Tag</button><button class="btn sm" id="b-tag-rem">− Tag</button></span>
         <button class="btn sm danger" id="b-excluir" data-ativas>Excluir</button>
         <button class="btn sm primary" id="b-restaurar" data-lixeira>Restaurar</button>
         <button class="btn sm danger" id="b-apagar" data-lixeira>Apagar de vez</button>
-        <button class="btn sm ghost" id="b-limpar" style="margin-left:auto">Limpar sele├º├úo</button>
+        <button class="btn sm ghost" id="b-limpar" style="margin-left:auto">Limpar seleção</button>
       </div>
       <div id="lista"></div>
     </section>
@@ -88,7 +88,7 @@
 <div id="relatorio"></div>
 <datalist id="lista-tags"></datalist>
 <script src="supabase.js?v=20261221j"></script>
-<script src="comum.js?v=20261230a"></script>
+<script src="comum.js?v=20261230b"></script>
 <script src="lembretes.js?v=20261228a"></script>
 <script src="contas.js?v=20261228a"></script>
 </body>

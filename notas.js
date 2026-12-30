@@ -1,4 +1,4 @@
-// notas.js: tela Notas fiscais (tabela contas_pagar_notas no banco). Quem garante as permiss├Áes ├® o banco.
+// notas.js: tela Notas fiscais (tabela contas_pagar_notas no banco). Quem garante as permissões é o banco.
 let notas = [], situacoesNf = [], notasCarregadas = false;
 const selNf = new Set();
 const COLS_NF = 'id,chave,numero,serie,modelo,tipo,natureza,emissao,emit_doc,emit_nome,emit_fantasia,emit_municipio,emit_uf,dest_nome,'
@@ -23,7 +23,7 @@ async function carregarNotas() {
     notasCarregadas = true;
   } catch (x) {
     notasCarregadas = 'erro';
-    falha(/contas_pagar_n/.test(x.message || '') ? new Error('A tela de notas ainda n├úo foi ativada no banco.') : x);
+    falha(/contas_pagar_n/.test(x.message || '') ? new Error('A tela de notas ainda não foi ativada no banco.') : x);
   }
   desenharNotas();
 }
@@ -58,56 +58,56 @@ function filtradasNf() {
       || (b.replace(/\D/g, '') && String(n.emit_doc || '').includes(b.replace(/\D/g, '')))));
 }
 const corSit = nome => situacoesNf.find(s => s.nome === nome)?.cor || '#64748b';
-const marcaMan = n => n.manifestado ? '<span class="pill" style="--c:#16a34a">Manifestado</span>' : '<span class="pill" style="--c:#94a3b8">N├úo manifestado</span>';
+const marcaMan = n => n.manifestado ? '<span class="pill" style="--c:#16a34a">Manifestado</span>' : '<span class="pill" style="--c:#94a3b8">Não manifestado</span>';
 
 function desenharNotas() {
   if (!$('#lista')) return;
   const s = $('#f-sit'), atual = s.value;
-  s.innerHTML = '<option value="">Todas as situa├º├Áes</option>' + situacoesNf.map(x => `<option>${esc(x.nome)}</option>`).join('');
+  s.innerHTML = '<option value="">Todas as situações</option>' + situacoesNf.map(x => `<option>${esc(x.nome)}</option>`).join('');
   s.value = situacoesNf.some(x => x.nome === atual) ? atual : '';
   const soma = l => l.reduce((a, n) => a + n.valor_total, 0), qtd = l => `${l.length} nota${l.length === 1 ? '' : 's'}`;
   const card = (nome, l, man) => `<button class="card" data-man="${man}"><div class="sub">${nome}</div><div class="value">${qtd(l)}</div><div class="sub">${brl(soma(l))}</div></button>`;
   const semMan = notas.filter(n => !n.manifestado);
   $('#cards').innerHTML = card('Todas as notas', notas, '') + card('Manifestadas', notas.filter(n => n.manifestado), 'sim')
-    + card('N├úo manifestadas', semMan, 'nao') + card('Com contas a pagar', notas.filter(n => contasDaNota(n).length), '');
+    + card('Não manifestadas', semMan, 'nao') + card('Com contas a pagar', notas.filter(n => contasDaNota(n).length), '');
   const l = filtradasNf();
   for (const id of [...selNf]) if (!l.some(n => n.id === id)) selNf.delete(id);
-  $('#total').textContent = `${qtd(l)} ┬À ${brl(soma(l))}`;
+  $('#total').textContent = `${qtd(l)} · ${brl(soma(l))}`;
   $('#limpar-filtros').hidden = !($('#busca').value || $('#f-sit').value || $('#f-man').value || $('#de').value || $('#ate').value);
   const editar = podeEditarNf();
   $('#lista').innerHTML = notasCarregadas !== true
-    ? `<div class="vazio"><h2>${notasCarregadas === 'erro' ? 'N├úo foi poss├¡vel carregar as notas' : 'Carregando notasÔÇª'}</h2></div>`
+    ? `<div class="vazio"><h2>${notasCarregadas === 'erro' ? 'Não foi possível carregar as notas' : 'Carregando notas…'}</h2></div>`
     : !l.length ? `<div class="vazio"><h2>${notas.length ? 'Nenhuma nota com estes filtros' : 'Nenhuma nota ainda'}</h2>${
-        notas.length ? 'Mude a situa├º├úo, as datas ou a busca.' : 'As notas entram pelo Controle NF (rotina de importa├º├úo).'}</div>`
+        notas.length ? 'Mude a situação, as datas ou a busca.' : 'As notas entram pelo Controle NF (rotina de importação).'}</div>`
     : `<table class="t-notas"><thead><tr>${editar ? `<th class="c-sel"><input type="checkbox" id="sel-todas" aria-label="Selecionar todas" ${l.every(n => selNf.has(n.id)) ? 'checked' : ''}></th>` : ''}
-        <th>Emiss├úo</th><th>Nota</th><th>Fornecedor</th><th>Situa├º├úo</th><th>Manifesta├º├úo</th><th>Contas</th><th class="num">Valor</th><th></th></tr></thead><tbody>${l.map(n => {
+        <th>Emissão</th><th>Nota</th><th>Fornecedor</th><th>Situação</th><th>Manifestação</th><th>Contas</th><th class="num">Valor</th><th></th></tr></thead><tbody>${l.map(n => {
       const cs = contasDaNota(n), pagas = cs.filter(c => c.pago_em).length;
       return `<tr data-id="${n.id}" class="${selNf.has(n.id) ? 'sel' : ''}">
         ${editar ? `<td class="c-sel"><input type="checkbox" data-sel="${n.id}" aria-label="Selecionar" ${selNf.has(n.id) ? 'checked' : ''}></td>` : ''}
         <td class="c-emis">${dataBr(n.emissao)}</td>
-        <td class="c-doc">NF ${esc(n.numero)}${n.serie ? `<div class="sub">S├®rie ${esc(n.serie)}</div>` : ''}</td>
-        <td class="c-forn"><div class="strong">${esc(n.emit_nome || n.emit_fantasia)}</div><div class="sub">${esc(fmtDoc(n.emit_doc))}${n.natureza ? ' ┬À ' + esc(n.natureza) : ''}</div>${
+        <td class="c-doc">NF ${esc(n.numero)}${n.serie ? `<div class="sub">Série ${esc(n.serie)}</div>` : ''}</td>
+        <td class="c-forn"><div class="strong">${esc(n.emit_nome || n.emit_fantasia)}</div><div class="sub">${esc(fmtDoc(n.emit_doc))}${n.natureza ? ' · ' + esc(n.natureza) : ''}</div>${
           n.tags.filter(t => t !== 'Manifestado').length ? `<div class="tags">${n.tags.filter(t => t !== 'Manifestado').map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}</td>
         <td class="c-sit"><span class="pill" style="--c:${esc(corSit(n.situacao))}">${esc(n.situacao)}</span></td>
         <td class="c-man">${marcaMan(n)}</td>
-        <td class="c-contas">${cs.length ? `${cs.length} conta${cs.length === 1 ? '' : 's'}<div class="sub">${pagas} paga${pagas === 1 ? '' : 's'}</div>` : '<span class="sub">ÔÇö</span>'}</td>
+        <td class="c-contas">${cs.length ? `${cs.length} conta${cs.length === 1 ? '' : 's'}<div class="sub">${pagas} paga${pagas === 1 ? '' : 's'}</div>` : '<span class="sub">—</span>'}</td>
         <td class="c-valor num strong">${brl(n.valor_total)}</td>
         <td class="c-acao num"><button class="btn sm" data-ver="${n.id}">${editar ? 'Abrir' : 'Ver'}</button></td></tr>`;
     }).join('')}</tbody></table>`;
   const sl = l.filter(n => selNf.has(n.id));
   $('#bulk').hidden = !sl.length || !editar;
-  $('#bulk-info').textContent = `${sl.length} selecionada${sl.length === 1 ? '' : 's'} ┬À ${brl(soma(sl))}`;
+  $('#bulk-info').textContent = `${sl.length} selecionada${sl.length === 1 ? '' : 's'} · ${brl(soma(sl))}`;
 }
 
 async function gravarNota(id, dados) {
   const r = ok(await sb.from('contas_pagar_notas').update(dados).eq('id', id).select(COLS_NF));
-  if (!r.length) throw new Error('O banco n├úo aceitou a altera├º├úo. Seu usu├írio pode n├úo ter a tela Notas fiscais liberada.');
+  if (!r.length) throw new Error('O banco não aceitou a alteração. Seu usuário pode não ter a tela Notas fiscais liberada.');
   const i = notas.findIndex(n => n.id === id);
   notas[i] = {...r[0], valor_total: Number(r[0].valor_total), tags: r[0].tags || []};
 }
 async function marcarManifestado(sim) {
   const ids = [...selNf].filter(id => notas.find(n => n.id === id).manifestado !== sim);
-  if (!ids.length) return avisar(sim ? 'As notas selecionadas j├í est├úo manifestadas.' : 'Nenhuma das notas selecionadas est├í manifestada.');
+  if (!ids.length) return avisar(sim ? 'As notas selecionadas já estão manifestadas.' : 'Nenhuma das notas selecionadas está manifestada.');
   const b = $(sim ? '#b-manifestar' : '#b-desmanifestar'); b.disabled = true;
   try {
     for (const id of ids) {
@@ -125,27 +125,27 @@ function verNota(id) {
   const linha = (r, v) => v ? `<div><div class="sub">${r}</div><div>${v}</div></div>` : '';
   const outrasTags = n.tags.filter(t => t !== 'Manifestado').join(', ');
   dlg.innerHTML = `<form class="f-nota">
-    <div><div class="sub">NF ${esc(n.numero)}${n.serie ? ' ┬À s├®rie ' + esc(n.serie) : ''} ┬À emitida em ${dataBr(n.emissao)}</div><h2>${esc(n.emit_nome || n.emit_fantasia)}</h2>
-      <div class="sub">${esc(fmtDoc(n.emit_doc))}${n.emit_municipio ? ` ┬À ${esc(n.emit_municipio)}/${esc(n.emit_uf)}` : ''}</div></div>
+    <div><div class="sub">NF ${esc(n.numero)}${n.serie ? ' · série ' + esc(n.serie) : ''} · emitida em ${dataBr(n.emissao)}</div><h2>${esc(n.emit_nome || n.emit_fantasia)}</h2>
+      <div class="sub">${esc(fmtDoc(n.emit_doc))}${n.emit_municipio ? ` · ${esc(n.emit_municipio)}/${esc(n.emit_uf)}` : ''}</div></div>
     <div class="nf-resumo">
       ${linha('Valor da nota', `<span class="strong">${brl(n.valor_total)}</span>`)}
       ${linha('Natureza', esc(n.natureza))}
-      ${linha('Pagamento', esc(n.pagamento_real || n.forma_pagamento || 'N├úo informado'))}
+      ${linha('Pagamento', esc(n.pagamento_real || n.forma_pagamento || 'Não informado'))}
       ${linha('Chave de acesso', `<span class="chave">${esc(n.chave.replace(/(\d{4})(?=\d)/g, '$1 '))}</span>`)}
     </div>
-    <label class="nf-man"><input type="checkbox" name="man" ${n.manifestado ? 'checked' : ''} ${dis}> <span><span class="strong">Manifestado</span><span class="sub"> ┬À a nota j├í foi manifestada na Sefaz</span></span></label>
+    <label class="nf-man"><input type="checkbox" name="man" ${n.manifestado ? 'checked' : ''} ${dis}> <span><span class="strong">Manifestado</span><span class="sub"> · a nota já foi manifestada na Sefaz</span></span></label>
     <div class="grid2">
-      <label class="campo">Situa├º├úo<select class="input" name="situacao" ${dis}>${situacoesNf.map(s => `<option ${s.nome === n.situacao ? 'selected' : ''}>${esc(s.nome)}</option>`).join('')}</select></label>
+      <label class="campo">Situação<select class="input" name="situacao" ${dis}>${situacoesNf.map(s => `<option ${s.nome === n.situacao ? 'selected' : ''}>${esc(s.nome)}</option>`).join('')}</select></label>
       <label class="campo">Contas a pagar<select class="input" name="incluir" ${dis}>
-        <option value="" ${n.incluir_contas == null ? 'selected' : ''}>Seguir a regra</option><option value="1" ${n.incluir_contas === true ? 'selected' : ''}>Incluir</option><option value="0" ${n.incluir_contas === false ? 'selected' : ''}>N├úo incluir</option></select></label>
+        <option value="" ${n.incluir_contas == null ? 'selected' : ''}>Seguir a regra</option><option value="1" ${n.incluir_contas === true ? 'selected' : ''}>Incluir</option><option value="0" ${n.incluir_contas === false ? 'selected' : ''}>Não incluir</option></select></label>
     </div>
-    <label class="campo">Tags (separe por v├¡rgula)<input class="input" name="tags" list="lista-tags" value="${esc(outrasTags)}" ${dis}></label>
-    <label class="campo">Observa├º├úo<textarea class="input" name="obs" rows="2" ${dis}>${esc(n.observacao)}</textarea></label>
+    <label class="campo">Tags (separe por vírgula)<input class="input" name="tags" list="lista-tags" value="${esc(outrasTags)}" ${dis}></label>
+    <label class="campo">Observação<textarea class="input" name="obs" rows="2" ${dis}>${esc(n.observacao)}</textarea></label>
     <details open><summary class="strong">Contas a pagar desta nota (${cs.length})</summary>${cs.length
       ? `<div class="lista-dia">${cs.sort((a, b) => a.parcela - b.parcela).map(c => itemConta(c, false)).join('')}</div>`
-      : '<div class="sub">Nenhuma conta ligada a esta nota. Ela aparece aqui quando a nota ├® importada nas contas.</div>'}</details>
+      : '<div class="sub">Nenhuma conta ligada a esta nota. Ela aparece aqui quando a nota é importada nas contas.</div>'}</details>
     <details><summary class="strong">Produtos (${n.itens.length})</summary><table class="mini"><thead><tr><th>Produto</th><th class="num">Qtd.</th><th class="num">Total</th></tr></thead><tbody>${
-      n.itens.map(i => `<tr><td>${esc(i.descricao)}<div class="sub">${esc(i.codigo)}${i.ncm ? ' ┬À NCM ' + esc(i.ncm) : ''}${i.cfop ? ' ┬À CFOP ' + esc(i.cfop) : ''}</div></td><td class="num">${Number(i.quantidade || 0).toLocaleString('pt-BR')} ${esc(i.unidade)}</td><td class="num">${brl(i.valor_total)}</td></tr>`).join('')}</tbody></table></details>
+      n.itens.map(i => `<tr><td>${esc(i.descricao)}<div class="sub">${esc(i.codigo)}${i.ncm ? ' · NCM ' + esc(i.ncm) : ''}${i.cfop ? ' · CFOP ' + esc(i.cfop) : ''}</div></td><td class="num">${Number(i.quantidade || 0).toLocaleString('pt-BR')} ${esc(i.unidade)}</td><td class="num">${brl(i.valor_total)}</td></tr>`).join('')}</tbody></table></details>
     ${n.duplicatas.length ? `<details><summary class="strong">Parcelas da nota (${n.duplicatas.length})</summary><table class="mini"><tbody>${
       n.duplicatas.map(d => `<tr><td>${esc(d.numero)}</td><td>${dataBr(d.vencimento)}</td><td class="num">${brl(d.valor)}</td></tr>`).join('')}</tbody></table></details>` : ''}
     <details><summary class="strong">Impostos e totais</summary><div class="nf-resumo">

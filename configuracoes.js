@@ -1,20 +1,20 @@
-// configuracoes.js: usu├írio conectado, trocar senha, sair e tema (guardado no banco, por usu├írio).
+// configuracoes.js: usuário conectado, trocar senha, sair e tema (guardado no banco, por usuário).
 function desenharConfig() {
-  $('#cfg-usuario').textContent = usuario || 'ÔÇö';
+  $('#cfg-usuario').textContent = usuario || '—';
   $('#cfg-sair').textContent = usuario ? `Sair (${usuario})` : 'Sair';
   prepararUsuarios();
 }
 $('#cfg-senha').onclick = trocarSenha;
 $('#cfg-sair').onclick = sair;
-// Tema: "" = autom├ítico (segue o sistema), "claro" ou "escuro".
+// Tema: "" = automático (segue o sistema), "claro" ou "escuro".
 for (const r of $$('input[name=tema]')) {
   r.checked = r.value === (document.documentElement.dataset.tema || '');
   r.onchange = () => salvarTema(r.value);
 }
 
-// ---------------------------------------------------------------- Usu├írios (s├│ administradores)
-// As opera├º├Áes passam pela fun├º├úo segura "contas-pagar-usuarios" no Supabase; o site n├úo tem chave de administrador.
-const NOMES_TELAS = {contas: 'Contas', dash: 'Dashboard', cal: 'Calend├írio', lixeira: 'Lixeira', lembretes: 'Lembretes', relatorio: 'Relat├│rios', notas: 'Notas fiscais', importar: 'Importar notas'};
+// ---------------------------------------------------------------- Usuários (só administradores)
+// As operações passam pela função segura "contas-pagar-usuarios" no Supabase; o site não tem chave de administrador.
+const NOMES_TELAS = {contas: 'Contas', dash: 'Dashboard', cal: 'Calendário', lixeira: 'Lixeira', lembretes: 'Lembretes', relatorio: 'Relatórios', notas: 'Notas fiscais', importar: 'Importar notas'};
 let usuariosLista = [];
 async function usuariosApi(corpo) {
   const {data, error} = await sb.functions.invoke('contas-pagar-usuarios', {body: corpo});
@@ -25,39 +25,39 @@ async function usuariosApi(corpo) {
   }
   return data;
 }
-const telasTexto = t => !Array.isArray(t) ? 'Todas' : t.length ? t.map(x => NOMES_TELAS[x] || x).join(', ') : 'Nenhuma (s├│ Checklist e Configura├º├Áes)';
+const telasTexto = t => !Array.isArray(t) ? 'Todas' : t.length ? t.map(x => NOMES_TELAS[x] || x).join(', ') : 'Nenhuma (só Checklist e Configurações)';
 async function listarUsuarios() {
   const {usuarios, externos = []} = await usuariosApi({acao: 'listar'});
   usuariosLista = usuarios;
   const quando = d => d ? new Date(d).toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'}) : 'nunca';
   $('#u-lista').innerHTML = usuariosLista.map((u, i) => `<tr>
-    <td><b>${esc(u.nome || 'ÔÇö')}</b>${u.eu ? ' <span class="sub">(voc├¬)</span>' : ''}</td>
+    <td><b>${esc(u.nome || '—')}</b>${u.eu ? ' <span class="sub">(você)</span>' : ''}</td>
     <td>${esc(u.email.replace(/@fitthos\.local$/, ''))}</td>
-    <td>${u.papel === 'admin' ? 'Administrador' : 'Usu├írio'}</td>
+    <td>${u.papel === 'admin' ? 'Administrador' : 'Usuário'}</td>
     <td>${esc(telasTexto(u.telas))}</td>
     <td class="sub">${quando(u.ultimo_acesso)}</td>
     <td><button type="button" class="btn" data-u-editar="${i}">Editar</button>${u.eu ? '' : ` <button type="button" class="btn danger" data-u-excluir="${i}">Excluir</button>`}</td></tr>`).join('')
     + externos.map(u => `<tr>
-    <td><b>${esc(u.nome || 'ÔÇö')}</b></td>
+    <td><b>${esc(u.nome || '—')}</b></td>
     <td>${esc(u.email)}</td>
     <td><span class="tag">Acesso pelo outro sistema</span></td>
     <td>Todas</td>
     <td class="sub">${quando(u.ultimo_acesso)}</td>
     <td class="sub">Gerenciado no outro sistema</td></tr>`).join('')
-    || '<tr><td colspan="6" class="sub">Nenhum usu├írio.</td></tr>';
+    || '<tr><td colspan="6" class="sub">Nenhum usuário.</td></tr>';
 }
 function formUsuario(u) {
   const todas = !u || !Array.isArray(u.telas);
-  dlg.innerHTML = `<form><h2>${u ? 'Editar usu├írio' : 'Novo usu├írio'}</h2>
+  dlg.innerHTML = `<form><h2>${u ? 'Editar usuário' : 'Novo usuário'}</h2>
     <label class="campo">Nome<input class="input" name="nome" maxlength="80" required value="${esc(u?.nome || '')}"></label>
     ${u ? `<div class="sub">Login: ${esc(u.email.replace(/@fitthos\.local$/, ''))}</div>`
         : '<label class="campo">Login (sem @ vira um login interno)<input class="input" name="login" maxlength="120" required pattern="[A-Za-z0-9._@\\-]{3,120}" autocomplete="off"></label>'}
     <label class="campo">${u ? 'Nova senha (deixe vazio para manter)' : 'Senha'}<input class="input" type="password" name="senha" minlength="8" autocomplete="new-password" ${u ? '' : 'required'}></label>
-    <label class="campo">Papel<select class="input" name="papel"><option value="usuario">Usu├írio</option><option value="admin" ${u?.papel === 'admin' ? 'selected' : ''}>Administrador (gerencia usu├írios)</option></select></label>
+    <label class="campo">Papel<select class="input" name="papel"><option value="usuario">Usuário</option><option value="admin" ${u?.papel === 'admin' ? 'selected' : ''}>Administrador (gerencia usuários)</option></select></label>
     <div class="campo">Telas liberadas
       <label><input type="checkbox" name="todas" ${todas ? 'checked' : ''}> Todas as telas</label>
       <div class="telas-opcoes">${Object.entries(NOMES_TELAS).map(([k, n]) => `<label><input type="checkbox" name="tela" value="${k}" ${todas || u.telas.includes(k) ? 'checked' : ''}> ${n}</label>`).join('')}</div>
-      <div class="sub">Quem n├úo tem <b>Contas</b> s├│ consulta: n├úo lan├ºa, paga nem altera. <b>Lixeira</b> libera restaurar e apagar de vez; <b>Importar notas</b> libera a importa├º├úo. Checklist e Configura├º├Áes ficam sempre liberados, e administradores podem tudo.</div></div>
+      <div class="sub">Quem não tem <b>Contas</b> só consulta: não lança, paga nem altera. <b>Lixeira</b> libera restaurar e apagar de vez; <b>Importar notas</b> libera a importação. Checklist e Configurações ficam sempre liberados, e administradores podem tudo.</div></div>
     <div class="rodape"><button type="button" class="btn" data-fechar>Cancelar</button><button class="btn primary">Salvar</button></div></form>`;
   const f = dlg.querySelector('form');
   const sinc = () => f.querySelectorAll('[name=tela]').forEach(c => { c.disabled = f.todas.checked; if (f.todas.checked) c.checked = true; });
@@ -68,13 +68,13 @@ function formUsuario(u) {
     if (u) await usuariosApi({acao: 'editar', user_id: u.user_id, ...corpo});
     else await usuariosApi({acao: 'criar', login: f.login.value.trim(), ...corpo});
     await listarUsuarios();
-    return u ? 'Usu├írio atualizado.' : 'Usu├írio criado.';
+    return u ? 'Usuário atualizado.' : 'Usuário criado.';
   }, false);
 }
 async function excluirUsuario(u) {
-  const motivo = await pedirJustificativa('Excluir usu├írio', `Tirar o acesso de ${u.nome} (${u.email.replace(/@fitthos\.local$/, '')}) ao contas a pagar. O login s├│ ├® apagado se foi criado aqui e n├úo ├® usado em outro sistema.`);
+  const motivo = await pedirJustificativa('Excluir usuário', `Tirar o acesso de ${u.nome} (${u.email.replace(/@fitthos\.local$/, '')}) ao contas a pagar. O login só é apagado se foi criado aqui e não é usado em outro sistema.`);
   if (!motivo) return;
-  try { await usuariosApi({acao: 'excluir', user_id: u.user_id, motivo}); avisar('Usu├írio exclu├¡do.'); await listarUsuarios(); }
+  try { await usuariosApi({acao: 'excluir', user_id: u.user_id, motivo}); avisar('Usuário excluído.'); await listarUsuarios(); }
   catch (x) { falha(x); }
 }
 let usuariosPreparado = false;
